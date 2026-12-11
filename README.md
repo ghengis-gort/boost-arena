@@ -9,6 +9,7 @@ A physics-based competitive car soccer game for the browser. It is a single self
 - **Classic:** score in the opposing net on the main arena (8192 × 10240 × 2044 uu).
 - **Ice Puck:** a heavy, low-friction puck on the main arena.
 - **Seeker:** after a touch, the ball homes in on the other team's goal, faster with every touch. Unlimited boost.
+- **Curveball:** the ball bends with its spin. Hold Q or E (LB or RB on a gamepad) as you hit it to curve the shot left or right. Topspin dips and backspin floats.
 - **Rimshot:** a smaller court with a rim and basket at each end. The ball pops up at kickoff.
 - **Shatterfloor:** a hexagonal arena with 70 tiles per side. Land hard shots to crack and open the other team's tiles, then drop the ball through a hole.
 

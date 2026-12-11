@@ -264,6 +264,7 @@
     <div class="r"><span class="k">Tab (hold) · 1–4</span><span class="d">Scoreboard · quick chat</span></div>
     <div class="r"><span class="k">Esc</span><span class="d">Pause · settings · restart</span></div>
     <div class="foot">Esc pause menu · M mute · G glow · H hide help · R reset car (solo) · gamepad supported</div>
+    <div class="foot" id="modeTip" style="opacity:.9;color:#ffd0ff"></div>
   </div>
   <div id="banner"><div class="big" id="bBig">GOAL!</div><div class="sub" id="bSub">BLUE SCORES</div><div class="who" id="bWho"></div></div>
   <div id="count"></div>
@@ -288,7 +289,7 @@
     <div class="sec">
       <div class="lbl">GAME MODE</div>
       <div class="seg modes" id="optMode">
-        <button type="button" data-v="classic">Classic</button><button type="button" data-v="icepuck">Ice Puck</button><button type="button" data-v="seeker">Seeker</button><button type="button" data-v="rimshot">Rimshot</button><button type="button" data-v="shatter">Shatterfloor</button>
+        <button type="button" data-v="classic">Classic</button><button type="button" data-v="icepuck">Ice Puck</button><button type="button" data-v="seeker">Seeker</button><button type="button" data-v="curveball">Curveball</button><button type="button" data-v="rimshot">Rimshot</button><button type="button" data-v="shatter">Shatterfloor</button>
       </div>
       <div class="note" id="modeNote"></div>
     </div>
@@ -869,7 +870,7 @@ function loadSettings() {
   const num = (k, a, b) => { out[k] = Number.isFinite(+out[k]) ? clamp(+out[k], a, b) : DEFAULT_SETTINGS[k]; };
   num('fov', 70, 120); num('camDist', 200, 420); num('camHeight', 60, 180); num('camStiff', 0.4, 1.6); num('volume', 0, 1);
   out.glow = out.glow !== false; out.help = out.help !== false; out.recharge = !!out.recharge;
-  if (!['classic', 'icepuck', 'seeker', 'rimshot', 'shatter'].includes(out.mode)) out.mode = 'classic';
+  if (!['classic', 'icepuck', 'seeker', 'curveball', 'rimshot', 'shatter'].includes(out.mode)) out.mode = 'classic';
   if (out.hitbox !== 'auto' && !HITBOXES[out.hitbox]) out.hitbox = 'auto';
   return out;
 }
@@ -1003,6 +1004,7 @@ function carPreStep(car, dt, c, jumpEdge) {
   const b = car.body, v = b.velocity, w = b.angularVelocity, m = b.mass;
   carAxes(car);
   car.steer = c.steer;
+  car.ctlRoll = Math.abs(c.roll) > 0.5 ? Math.sign(c.roll) : 0;   // Q / E held (Curveball spin shots)
 
   // --- suspension: one ray per wheel; force = mass × (stiffness × compression − damping × speed) ---
   let contacts = 0;
@@ -1571,10 +1573,12 @@ function ballBounce(dt) {
 function ballPostStep(dt) {
   const v = ballBody.velocity, w = ballBody.angularVelocity;
   if (!ballInContact && ballBody.type === CANNON.Body.DYNAMIC) {
-    // spin curves the ball sideways in flight (Magnus). Only the horizontal part is applied, so the
-    // vertical arc stays ballistic and the landing marker remains accurate.
-    const ax = w.y * v.z - w.z * v.y, az = w.x * v.y - w.y * v.x;
-    v.x += MAGNUS * ax * dt; v.z += MAGNUS * az * dt;
+    // spin curves the ball in flight (Magnus: a = k·ω×v). Normally only the sideways part is applied;
+    // Curveball uses the full 3-D force (topspin dips, backspin floats) with a stronger coefficient.
+    const k = MODE.curve ? MODE.curve.magnus : MAGNUS;
+    const ax = w.y * v.z - w.z * v.y, ay = w.z * v.x - w.x * v.z, az = w.x * v.y - w.y * v.x;
+    v.x += k * ax * dt; v.z += k * az * dt;
+    if (MODE.curve) v.y += k * ay * dt;
   }
   const sp = v.length();
   if (sp > mut.ballCap) v.scale(mut.ballCap / sp, v);
@@ -2167,6 +2171,9 @@ const MODE_SPEC = {
     kickoff: [[0, -3200, 0], [256, -2800, 0], [-256, -2800, 0], [1800, -2200, -45], [-1800, -2200, 45]],   // estimates
     respawn: [[1500, -3300], [-1500, -3300]],                // estimates
   },
+  curve: { magnus: 0.035, maxSpin: 18, spinShotPerSpeed: 0.55, spinShotMax: 14, botSpinChance: 0.6 },   // Curveball (all tunable):
+  // magnus: sideways acceleration per (rad/s × m/s) in full 3-D; maxSpin: rad/s; spin shots add up to spinShotMax rad/s of
+  // side spin (spinShotPerSpeed × hit speed in m/s); bots curve their touches toward goal with botSpinChance
   seeker: { startSpeed: 2900, speedPerTouch: 85, maxSpeed: 4600, targetHeight: 320,
     turnRate: 1.6, speedAccel: 2500 },                        // estimates: rad/s and uu/s² the homing uses to steer
 };
@@ -2176,6 +2183,9 @@ const MODES = {
   icepuck: { name: 'Ice Puck', arena: 'main', ball: 'puck', pads: 'main', desc: 'A heavy, slippery puck on the main arena.' },
   seeker: { name: 'Seeker', arena: 'main', ball: 'ball', pads: 'main', seeker: true, unlimitedBoost: true,
     desc: 'After a touch the ball homes in on the other team\'s goal — faster with every touch. Unlimited boost.' },
+  curveball: { name: 'Curveball', arena: 'main', ball: 'ball', pads: 'main', curve: MODE_SPEC.curve,
+    tip: 'Curveball: hold Q / E (gamepad LB / RB) as you hit the ball to bend it left / right',
+    desc: 'Shots bend with their spin: off-centre hits and spinning cars curve the ball, and holding Q or E (LB or RB on a gamepad) as you hit adds side spin to bend it left or right.' },
   rimshot: { name: 'Rimshot', arena: 'court', ball: 'ball', pads: 'court', launch: MODE_SPEC.court.launch,
     desc: 'Drop the ball through the opposing rim. The ball pops up at kickoff.' },
   shatter: { name: 'Shatterfloor', arena: 'hex', ball: 'drop', pads: null, launch: MODE_SPEC.hex.launch, recharge: MODE_SPEC.hex.boostRecharge,
@@ -2338,7 +2348,8 @@ world.addContactMaterial(cmCarBall);
 function setBall(key) {
   const d = MODE_SPEC.balls[key] || MODE_SPEC.balls.ball;
   BALL = { key, shape: d.shape, friction: d.friction, goalLine: null };
-  BALL_R = uu(d.radius); BALL_MASS = d.mass; BALL_MAX_SPEED = uu(d.maxSpeed); BALL_RESTITUTION = d.restitution; BALL_MAX_SPIN = d.maxSpin;
+  BALL_R = uu(d.radius); BALL_MASS = d.mass; BALL_MAX_SPEED = uu(d.maxSpeed); BALL_RESTITUTION = d.restitution;
+  BALL_MAX_SPIN = MODE.curve ? MODE.curve.maxSpin : d.maxSpin;
   BALL_REST = d.shape === 'puck' ? uu(d.height) / 2 : uu(d.rest);
   while (ballBody.shapes.length) ballBody.removeShape(ballBody.shapes[0]);
   if (d.shape === 'puck') {
@@ -2416,6 +2427,20 @@ function modeKickoff() {
 }
 function modeRelease() { launchT = MODE.launch ? MODE.launch.delay : -1; }
 function modeTouch(car, relSpeed) {
+  if (MODE.curve) {                                        // spin shot: side spin bends the ball left (Q) / right (E) of its travel
+    const C = MODE.curve, v = ballBody.velocity;
+    let dir = car.ctlRoll;
+    if (!dir && car.brain && Math.random() < C.botSpinChance) {   // bots bend their touches toward the opponent's goal
+      const own = car.team === 'orange' ? 1 : -1, p = ballBody.position;
+      const gx = -p.x, gz = -own * HZ - p.z, cross = v.z * gx - v.x * gz;   // (v × g)·up > 0: goal is left of the travel
+      const hl = Math.hypot(v.x, v.z) * Math.hypot(gx, gz);
+      if (hl > 0 && Math.abs(cross) / hl > 0.05) dir = cross > 0 ? -1 : 1;
+    }
+    if (dir) {
+      ballBody.angularVelocity.y -= dir * Math.min(C.spinShotMax, C.spinShotPerSpeed * relSpeed);   // ω_y < 0 bends right
+      car.spinShots = (car.spinShots || 0) + 1;
+    }
+  }
   if (MODE.seeker) {                                        // homing: aim at the other team's goal, faster with every touch
     const S = MODE_SPEC.seeker;
     seek.target = car.team === 'blue' ? 1 : -1;
@@ -3529,7 +3554,7 @@ const UI = (() => {
       if (show && (sbT -= dt) <= 0) { sbT = 0.25; renderScoreboard(); }
     },
     renderScoreboard, modeText,
-    modeLine() { el.mode.textContent = modeText(); },
+    modeLine() { el.mode.textContent = modeText(); $('modeTip').textContent = MODE.tip || ''; },
     score() {
       if (el.sB.textContent !== String(score.blue)) { el.sB.textContent = score.blue; el.sB.classList.remove('pop'); void el.sB.offsetWidth; el.sB.classList.add('pop'); }
       if (el.sO.textContent !== String(score.orange)) { el.sO.textContent = score.orange; el.sO.classList.remove('pop'); void el.sO.offsetWidth; el.sO.classList.add('pop'); }
@@ -3907,6 +3932,22 @@ function updateTags() {
   }
 }
 
+// Where will the ball touch the floor? Integrates gravity, the spin curve, drag and the spin's slow decay.
+const _land = new THREE.Vector3();
+function predictLanding(out) {
+  const p = ballBody.position, v = ballBody.velocity, w = ballBody.angularVelocity, h = 1 / 60;
+  const k = MODE.curve ? MODE.curve.magnus : MAGNUS, full = !!MODE.curve, g = mut.gravityY, dmp = Math.pow(1 - ballBody.linearDamping, h);
+  const wd = Math.pow(1 - ballBody.angularDamping, h);
+  let x = p.x, y = p.y, z = p.z, vx = v.x, vy = v.y, vz = v.z, wx = w.x, wy = w.y, wz = w.z;
+  for (let i = 1; i <= 480; i++) {
+    const ax = wy * vz - wz * vy, ay = wz * vx - wx * vz, az = wx * vy - wy * vx;
+    wx *= wd; wy *= wd; wz *= wd;
+    vx = (vx + k * ax * h) * dmp; vz = (vz + k * az * h) * dmp; vy = (vy + (g + (full ? k * ay : 0)) * h) * dmp;
+    x += vx * h; y += vy * h; z += vz * h;
+    if (y <= BALL_REST) { out.set(x, 0, z); return i * h; }
+  }
+  return -1;
+}
 function updateVisuals(dt, alpha, t) {
   const replaying = gameState === 'replay';
   if (replaying) applyReplayFrame(dt);
@@ -3942,18 +3983,24 @@ function updateVisuals(dt, alpha, t) {
         lp.needsUpdate = true;
       }
     }
-    const bv = ballBody.velocity, y0 = ballBody.position.y - BALL_R, g = -mut.gravityY;
-    if (gameState === 'play' && y0 > 2.5) {                  // predicted landing spot on the floor
-      const tl = g > 0.01 ? (bv.y + Math.sqrt(bv.y * bv.y + 2 * g * y0)) / g : (bv.y < -0.1 ? y0 / -bv.y : -1);
-      const lx = ballBody.position.x + bv.x * tl, lz = ballBody.position.z + bv.z * tl;
-      if (tl > 0.25 && tl < 8 && insideOutline(lx, lz, RAMP_R + 1)) {
-        landMarker.visible = true; landMarker.position.set(lx, 0.03, lz); landMarker.rotation.y = t * 2;
+    if (gameState === 'play' && ballBody.position.y - BALL_R > 2.5 && !(MODE.seeker && seek.active)) {   // predicted landing spot
+      const tl = predictLanding(_land);
+      if (tl > 0.25 && insideOutline(_land.x, _land.z, RAMP_R + 1)) {
+        landMarker.visible = true; landMarker.position.set(_land.x, 0.03, _land.z); landMarker.rotation.y = t * 2;
       }
     }
   }
   updatePadVisuals(t);
   updateTileVisuals(dt);
   if (BALL.shape === 'sphere') { const cg = CHARGE_GLOW[MODE.arena === 'hex' ? dropBall.level : 0]; ballMat.emissive.copy(cg[0]); ballMat.emissiveIntensity = cg[1]; }
+  if (MODE.curve && shown && !replaying && BALL.shape === 'sphere') {   // Curveball: spin glow and a trail that traces the bend
+    const spin = ballBody.angularVelocity.length(), f = clamp((spin - 2) / (MODE.curve.maxSpin - 2), 0, 1);
+    ballMat.emissive.setRGB(1, 1 - 0.65 * f, 1); ballMat.emissiveIntensity = 0.12 + 1.1 * f;
+    if (f > 0.05 && !ballInContact && dt > 0) {
+      const P = ballInterp.P;
+      for (let i = 0; i < 2; i++) emit(P.x + rnd(0.25), P.y + rnd(0.25), P.z + rnd(0.25), 0, 0, 0, 1.6 * f + 0.4, 0.35, 2.2 * f + 0.6, 0.35 + 0.35 * f, 0.9, 0, 0.2, 0.6);
+    }
+  }
   updateParticles(replaying ? dt * REPLAY_SPEED : dt);
   updateFxLights(dt);
   shake = Math.max(0, shake - dt * 1.6);
@@ -4038,6 +4085,7 @@ window.__game = {
   MODES, MODE_SPEC, loadMode, tiles, TILE, HOOP, seek, dropBall, tileAt, ARENAS, get mode() { return MODE; }, get ballDef() { return BALL; },
   get arena() { return ARENA; }, get launchT() { return launchT; }, BUMP, carMask, ballMask,
   get clock() { return { matchTime, overtime, buzzer, otTime }; },
+  predictLanding,
   renderInfo() { renderer.info.autoReset = false; renderer.info.reset(); renderer.render(scene, camera); const r = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; renderer.info.autoReset = true; return r; },
   get settings() { return settings; },
   get car() { return player; }, get carBody() { return player.body; }, get player() { return player; }, get cars() { return cars; },
