@@ -21,6 +21,17 @@ A physics-based competitive car soccer game for the browser. It is a single self
 - Bumps with knockback and a cooldown, and demolitions (including tail-first).
 - Six selectable hitboxes: Balanced, Long, Flat, Narrow, Mid and Tall. Each has its own collision box and wheel layout.
 
+## Graphics and performance
+
+Settings → Graphics has four options:
+
+- **Auto (default):** watches the frame rate and steps resolution and detail down, or back up, to hold up to 60 FPS. It remembers the level it settles on.
+- **High:** up to 1.5× pixel density, 4× anti-aliasing and full reflective lighting.
+- **Medium:** up to 1.25× pixel density and cheaper shading on the large arena surfaces.
+- **Low:** 80% resolution and fewer particles.
+
+Turn on Settings → Show FPS to see the frame rate and the current level. G toggles the glow effect.
+
 ## Controls
 
 | Key | Action |
