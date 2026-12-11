@@ -174,6 +174,39 @@
     background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); transition:background .15s; }
   .btn:hover { background:rgba(255,255,255,.14); }
   .btn.primary { background:linear-gradient(90deg,#2f8cff,#ff8a1f); border:none; }
+  #timer { min-width:84px; text-align:center; font-size:22px; line-height:46px; background:rgba(14,18,28,.95); font-variant-numeric:tabular-nums; letter-spacing:.04em; }
+  #timer.ot { color:#ffd56a; font-size:18px; }
+  #timer.low { color:#ff6b6b; }
+  #charge { position:absolute; right:22px; bottom:196px; display:none; align-items:center; gap:6px; font-size:10px; letter-spacing:.24em; opacity:.85;
+    padding:6px 10px; border-radius:999px; background:var(--panel); }
+  #charge.on { display:flex; }
+  #charge i { width:11px; height:11px; border-radius:50%; background:rgba(255,255,255,.18); }
+  #charge i.lit { background:#ffb347; box-shadow:0 0 10px #ff9a2a; } #charge i.lit2 { background:#8fd8ff; box-shadow:0 0 12px #59c1ff; }
+  #pickup { position:absolute; right:58px; bottom:186px; font-size:20px; font-weight:900; color:#ffcf6a; text-shadow:0 0 12px rgba(255,150,30,.8); opacity:0; }
+  #pickup.go { animation:pickup 0.9s ease-out; }
+  @keyframes pickup { 0% { opacity:0; transform:translateY(10px); } 15% { opacity:1; } 100% { opacity:0; transform:translateY(-26px); } }
+  .seg.modes button { flex:1 1 30%; min-width:96px; font-size:12.5px; padding:9px 6px; }
+  .seg.vehicles button { flex:1 1 30%; min-width:92px; font-size:12px; }
+  select { font:inherit; color:#e8eef8; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.18); border-radius:9px; padding:7px 10px; cursor:pointer; }
+  select option { background:#0b1020; }
+  .btnrow { display:flex; gap:10px; }
+  .btnrow .play { flex:3; } .btnrow .btn { flex:1; }
+  .card.wide { width:min(560px, 94vw); text-align:left; background:rgba(5,8,15,.94); border:1px solid var(--line); border-radius:16px; padding:22px 24px; max-height:92vh; overflow-y:auto; }
+  #settings { display:flex; align-items:center; justify-content:center; background:rgba(2,3,8,.6); z-index:7; }
+  #settings.hidden, #endScreen.hidden { display:none; }
+  .srow { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:9px 0; font-size:13.5px; }
+  .srow input[type=range] { flex:0 0 200px; accent-color:#4aa0ff; }
+  .srow .val { width:62px; text-align:right; opacity:.7; font-variant-numeric:tabular-nums; font-size:12.5px; }
+  .srow .seg { flex:0 0 260px; }
+  #endScreen { display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse at center, rgba(8,14,30,.6), rgba(2,3,8,.9)); z-index:6; }
+  #endScreen .card { text-align:center; }
+  #endScreen .title { font-size:min(10vw,52px); }
+  #endScore { font-size:44px; font-weight:900; margin:8px 0 2px; font-variant-numeric:tabular-nums; }
+  #endMvp { font-size:13px; letter-spacing:.2em; opacity:.8; margin-bottom:12px; }
+  #endTable { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; margin-bottom:16px; }
+  #endTable th { font-size:10px; letter-spacing:.18em; opacity:.6; padding:5px; text-align:center; } #endTable th:first-child, #endTable td:first-child { text-align:left; }
+  #endTable td { padding:6px 5px; text-align:center; border-top:1px solid rgba(255,255,255,.07); font-size:13.5px; }
+  #endTable tr.blue td:first-child { color:#7fb6ff; } #endTable tr.orange td:first-child { color:#ffad66; }
   @media (max-width: 760px) {
     #menu { background:rgba(3,5,11,.9); }
     #menu .panel { margin:0 auto; }
@@ -196,7 +229,7 @@
 <div id="hud">
   <div id="tags"></div>
   <div id="score">
-    <div class="tag tb">BLUE</div><div class="n" id="sBlue">0</div><div class="n" id="sOrange">0</div><div class="tag to">ORANGE</div>
+    <div class="tag tb">BLUE</div><div class="n" id="sBlue">0</div><div id="timer">5:00</div><div class="n" id="sOrange">0</div><div class="tag to">ORANGE</div>
   </div>
   <div id="mode"></div>
   <div id="chat"></div>
@@ -218,6 +251,8 @@
     <div id="boostLbl">BOOST</div>
   </div>
   <div id="speed">0 KM/H</div>
+  <div id="pickup"></div>
+  <div id="charge"><span>BALL CHARGE</span><i></i><i></i></div>
   <div id="cam">BALL CAM</div>
   <div id="help">
     <div class="h">CONTROLS</div>
@@ -227,6 +262,7 @@
     <div class="r"><span class="k">Space / Left-click</span><span class="d">Jump (hold = higher) · again within 1.25 s to flip (hold a direction) or double-jump</span></div>
     <div class="r"><span class="k">F / C</span><span class="d">Toggle ball cam</span></div>
     <div class="r"><span class="k">Tab (hold) · 1–4</span><span class="d">Scoreboard · quick chat</span></div>
+    <div class="r"><span class="k">Esc</span><span class="d">Pause · settings · restart</span></div>
     <div class="foot">Esc pause menu · M mute · G glow · H hide help · R reset car (solo) · gamepad supported</div>
   </div>
   <div id="banner"><div class="big" id="bBig">GOAL!</div><div class="sub" id="bSub">BLUE SCORES</div><div class="who" id="bWho"></div></div>
@@ -250,6 +286,13 @@
       <div class="subtitle">VEHICULAR SOCCER</div>
     </div>
     <div class="sec">
+      <div class="lbl">GAME MODE</div>
+      <div class="seg modes" id="optMode">
+        <button type="button" data-v="classic">Classic</button><button type="button" data-v="icepuck">Ice Puck</button><button type="button" data-v="seeker">Seeker</button><button type="button" data-v="rimshot">Rimshot</button><button type="button" data-v="shatter">Shatterfloor</button>
+      </div>
+      <div class="note" id="modeNote"></div>
+    </div>
+    <div class="sec">
       <div class="lbl">TEAM SIZE</div>
       <div class="seg" id="optTeam">
         <button type="button" data-v="1">1v1</button><button type="button" data-v="2">2v2</button><button type="button" data-v="3">3v3</button><button type="button" data-v="0">SOLO</button>
@@ -258,6 +301,8 @@
     </div>
     <div class="sec">
       <div class="lbl">YOUR CAR</div>
+      <div class="seg small vehicles" id="optVehicle"></div>
+      <div class="mrow"><span>Hitbox<em id="hitboxNote"></em></span><select id="optHitbox" aria-label="Hitbox"></select></div>
       <div class="colors">
         <label class="cp"><input type="color" id="colPaint" value="#1a5fe0"><span>PAINT</span></label>
         <label class="cp"><input type="color" id="colAccent" value="#c9dcff"><span>ACCENT</span></label>
@@ -268,12 +313,13 @@
     <div class="sec">
       <div class="lbl">MUTATORS</div>
       <div class="mrow"><span>Gravity</span>
-        <div class="seg small" id="optGrav"><button type="button" data-v="normal">Normal</button><button type="button" data-v="low">Low-G</button><button type="button" data-v="zero">Zero-G</button></div>
+        <div class="seg small" id="optGrav"><button type="button" data-v="normal">Normal</button><button type="button" data-v="low">Low</button><button type="button" data-v="high">High</button><button type="button" data-v="zero">Zero</button></div>
       </div>
       <div class="mrow"><span>Boomer mode<em>1.5× ball speed &amp; bounciness</em></span><button type="button" class="switch" id="optBoomer" aria-label="Boomer mode"></button></div>
       <div class="mrow"><span>Unlimited boost</span><button type="button" class="switch" id="optUnlimited" aria-label="Unlimited boost"></button></div>
+      <div class="mrow"><span>Boost recharge<em>+10 boost per second</em></span><button type="button" class="switch" id="optRecharge" aria-label="Boost recharge"></button></div>
     </div>
-    <button type="button" class="play" id="playBtn">PLAY</button>
+    <div class="btnrow"><button type="button" class="play" id="playBtn">PLAY</button><button type="button" class="btn" id="btnSettings">SETTINGS</button></div>
     <div class="mini">
       <b>WASD</b> drive · <b>Space</b> jump / flip · <b>Shift</b> boost · <b>Q/E</b> air roll · drift<br>
       <b>F</b> ball cam · <b>Tab</b> scoreboard · <b>1–4</b> quick chat · <b>Esc</b> pause<br>
@@ -282,11 +328,38 @@
   </div>
 </div>
 
+<div id="settings" class="screen hidden">
+  <div class="card wide">
+    <div class="lbl" style="font-size:12px;letter-spacing:.3em;opacity:.7;margin-bottom:6px">SETTINGS</div>
+    <div class="srow"><span>Match length</span><div class="seg small" id="setLength"><button type="button" data-v="180">3:00</button><button type="button" data-v="300">5:00</button><button type="button" data-v="600">10:00</button><button type="button" data-v="0">∞</button></div></div>
+    <div class="srow"><span>Speed units</span><div class="seg small" id="setUnits"><button type="button" data-v="kmh">km/h</button><button type="button" data-v="mph">mph</button><button type="button" data-v="uu">uu/s</button></div></div>
+    <div class="srow"><span>Field of view</span><input type="range" id="setFov" min="70" max="120" step="1"><span class="val" id="setFovV"></span></div>
+    <div class="srow"><span>Camera distance</span><input type="range" id="setDist" min="200" max="420" step="5"><span class="val" id="setDistV"></span></div>
+    <div class="srow"><span>Camera height</span><input type="range" id="setHeight" min="60" max="180" step="5"><span class="val" id="setHeightV"></span></div>
+    <div class="srow"><span>Camera stiffness</span><input type="range" id="setStiff" min="0.4" max="1.6" step="0.05"><span class="val" id="setStiffV"></span></div>
+    <div class="srow"><span>Volume</span><input type="range" id="setVol" min="0" max="1" step="0.05"><span class="val" id="setVolV"></span></div>
+    <div class="srow"><span>Glow effect</span><button type="button" class="switch" id="setGlow" aria-label="Glow effect"></button></div>
+    <div class="srow"><span>Show controls</span><button type="button" class="switch" id="setHelp" aria-label="Show controls"></button></div>
+    <button type="button" class="btn primary" id="btnSettingsClose" style="width:100%;margin-top:10px">DONE</button>
+  </div>
+</div>
+
+<div id="endScreen" class="screen hidden">
+  <div class="card wide">
+    <div class="title" id="endTitle">BLUE WINS</div>
+    <div id="endScore">0 – 0</div>
+    <div id="endMvp"></div>
+    <table id="endTable"><thead><tr><th>PLAYER</th><th>GOALS</th><th>ASSISTS</th><th>SAVES</th><th>SHOTS</th><th>DEMOS</th></tr></thead><tbody id="endBody"></tbody></table>
+    <div class="btnrow"><button type="button" class="btn primary" id="btnRematch" style="flex:1">REMATCH</button><button type="button" class="btn" id="btnEndMenu" style="flex:1">MAIN MENU</button></div>
+  </div>
+</div>
+
 <div id="pause" class="screen hidden">
   <div class="card">
     <div class="title">PAUSED</div>
     <button type="button" class="btn primary" id="btnResume">RESUME</button>
     <button type="button" class="btn" id="btnRestart">RESTART MATCH</button>
+    <button type="button" class="btn" id="btnPauseSettings">SETTINGS</button>
     <button type="button" class="btn" id="btnMenu">MAIN MENU</button>
     <div class="mini">Esc / P to resume · H toggles the control list</div>
   </div>
@@ -311,7 +384,7 @@ import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -319,81 +392,191 @@ window.__BOOT_OK = true;
 document.getElementById('loading')?.remove();
 
 /* =============================================================================
-   1. CONSTANTS  (1 unit = 1 metre;  X = width, Z = length, Y = up)
+   1. CONFIGURATION
+   Every gameplay number below is written in uu (1 uu = 1 cm) on the design axes:
+     X = side to side, Y = goal to goal (blue defends −Y), Z = up.
+   The engine (Three.js + cannon-es) works in metres with Y up and Z goal to goal, so
+   values are converted once (uu() for scalars, specPos() for points). The axis swap is
+   a relabelling only; every distance, speed and acceleration keeps its value.
+   Entries marked "estimate" are not part of the design spec: they are reasonable values
+   kept here so they can be tuned.
    ============================================================================= */
-const GRAVITY = -6.5;
-const GRAVITY_PRESETS = { normal: GRAVITY, low: -3.25, zero: 0 };   // mutator: Normal / Low-G / Zero-G
-const HX = 40.96;                       // half width   (field X: -40.96 .. 40.96)
-const HZ = 51.20;                       // half length  (field Z: -51.20 .. 51.20)
-const CEIL = 20.44;                     // ceiling height
-const CORNER_W = 16.29;                 // 45° corner wall width
-const CUT = CORNER_W / Math.SQRT2;      // 11.52 m cut along each axis
-const RAMP_R = 2.56;                    // floor/ceiling-to-wall transition radius
-const VC_R = 5.0;                       // rounding of the vertical wall-to-corner joints (smooth wall driving)
-const GOAL_HW = 8.93, GOAL_H = 6.43, GOAL_D = 8.80;
-const BALL_R = 0.9125, BALL_MASS = 30, BALL_MAX_SPEED = 60, BALL_RESTITUTION = 0.60;   // ×1.5 in Boomer mode
-const DT = 1 / 120;                     // fixed physics step
-const G_ARENA = 1, G_CAR = 2, G_BALL = 4;
-
-// Floor outline (octagon) in (x, z), walked around the arena.
-const OCT = [
-  [ HX, -(HZ - CUT)], [ HX,  HZ - CUT], [ HX - CUT,  HZ], [-(HX - CUT),  HZ],
-  [-HX,  HZ - CUT], [-HX, -(HZ - CUT)], [-(HX - CUT), -HZ], [ HX - CUT, -HZ],
-];
-
-const CAR = {
-  mass: 180,
-  half: [0.42, 0.18, 0.59],             // hitbox half extents: width 0.84, height 0.36, length 1.18
-  wheelR: 0.17,
-  restLen: 0.30,                        // ray length (attachment → ground) where the spring force reaches zero
-  contactTol: 0.07,                     // wheels still "touch" this far beyond full extension (grip on walls)
-  rayLen: 0.42,
-  k: 15000, c: 950, bumpStart: 0.135, bumpK: 120000, maxF: 30000,
-  wheelPos: [[0.37, -0.05, 0.37], [-0.37, -0.05, 0.37], [0.37, -0.05, -0.35], [-0.37, -0.05, -0.35]], // local: x=left, y=up, z=forward
-
-  // ---- Simulation constants (game units ÷ 100 → metres) ----
-  throttleAccel0: 16.00,                // drive accel from a standstill (m/s²)…
-  throttleTaper: 14.00,                 // …tapering linearly to 1.6 m/s² here…
-  maxThrottleSpeed: 14.10,              // …and to zero at the throttle-only top speed
-  maxSpeed: 23.00,                      // hard cap (boosting)
-  boostAccelGround: 9.917, boostAccelAir: 10.00,
-  brake: 35.0, coast: 5.25,
-  supersonicStart: 22.00, supersonicMaintain: 21.00,
-  jumpImpulse: 2.92, jumpHoldAccel: 14.58, jumpHoldTime: 0.20, doubleJump: 2.92,
-  dodgeWindow: 1.25, dodgeImpulse: 5.00, flipTime: 0.65,
-  boostStart: 33, boostMax: 100, boostDrain: 33.3,
-  torque: [12.46, 9.11, 38.34],         // air pitch / yaw / roll angular acceleration (rad/s²)
-  damp: [2.8, 1.94, 4.55],
-  maxAngVel: 5.5,
-  sticky: 3.25,
-  grip: 48,                             // lateral tyre grip (m/s²)
-  driftGrip: 3.0,                       // lateral grip while drifting
-  driftAlign: 1.7,                      // rad/s the slide swings toward the heading while drifting (speed kept)
-  driftExitAlign: 5.0, driftExitTime: 0.6,
-  driftYaw: 1.6,                        // drift yaw-rate multiplier
+const UU = 0.01;                                            // metres per uu
+const uu = (v) => v * UU;                                   // uu → metres (also uu/s → m/s, uu/s² → m/s²)
+const specPos = (x, y, z = 0) => [x * UU, z * UU, y * UU];  // design (x, y, z) → engine [x, y, z]
+const toSpec = (p) => ({ x: +(p.x / UU).toFixed(2), y: +(p.z / UU).toFixed(2), z: +(p.y / UU).toFixed(2) });
+const curve = (pts) => (v) => {                              // piecewise-linear lookup table
+  if (v <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (v < pts[i][0]) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+    return y0 + (y1 - y0) * (v - x0) / (x1 - x0);
+  }
+  return pts[pts.length - 1][1];
 };
 
-// Official kickoff formations. Team A (blue, −Z) facing +Z; Team B (orange) is the point mirror
-// (x, z) → (−x, −z), so each car starts on the same side relative to its own goal.
-const FORMATIONS = [
-  { name: 'CENTER',           a: [0, -46.08],      yaw: 0 },
-  { name: 'OFF-CENTER LEFT',  a: [2.56, -38.40],   yaw: 0 },
-  { name: 'OFF-CENTER RIGHT', a: [-2.56, -38.40],  yaw: 0 },
-  { name: 'DIAGONAL LEFT',    a: [20.48, -25.60],  yaw: -Math.PI / 4 },   // corner cars turned 45° toward the middle
-  { name: 'DIAGONAL RIGHT',   a: [-20.48, -25.60], yaw: Math.PI / 4 },
-];
-const SPAWN_Y = 0.5;
+const SPEC = {
+  physicsHz: 120,
+  gravity: 650,                                             // uu/s²
+  gravityPresets: { normal: 650, low: 325, high: 1300, zero: 0 },
+  arena: {
+    halfWidth: 4096, halfLength: 5120, ceiling: 2044, cornerSum: 8064,   // corners on |X| + |Y| = 8064 (walls 1629.17 long)
+    rampRadius: 256,
+    cornerRounding: 500,                                    // estimate: rounding of vertical wall joints so cars can drive around them
+    goal: { width: 1785.5, height: 642.775, depth: 880, scoreLine: 5215.5 },
+  },
+  boostPads: {
+    small: { amount: 12, respawn: 4, radius: 144, height: 165, z: 70 },
+    large: { amount: 100, respawn: 10, radius: 208, height: 168, z: 73 },
+    smallXY: [[0, 4240], [1792, 4184], [940, 3308], [0, 2816], [3584, 2484], [1788, 2300], [2048, 1036], [0, 1024], [1024, 0]],
+    largeXY: [[3072, 4096], [3584, 0]],
+  },
+  // Blue kickoff spots (orange is the point mirror). yaw 0 = facing +Y; positive yaw turns toward +X.
+  kickoff: [
+    { name: 'CENTER',           x: 0,     y: -4608, yaw: 0 },
+    { name: 'OFF-CENTER LEFT',  x: 256,   y: -3840, yaw: 0 },
+    { name: 'OFF-CENTER RIGHT', x: -256,  y: -3840, yaw: 0 },
+    { name: 'DIAGONAL LEFT',    x: 2048,  y: -2560, yaw: -45 },   // 45° toward the middle
+    { name: 'DIAGONAL RIGHT',   x: -2048, y: -2560, yaw: 45 },
+  ],
+  spawnHeight: 50,
+  car: {
+    throttle: [[0, 1600], [1400, 160], [1410, 0]],          // uu/s² by forward speed
+    brake: 3500, coast: 525, stopBelow: 25,
+    maxDriveSpeed: 1410, maxSpeed: 2300,
+    supersonic: 2200, supersonicMaintain: 2100, supersonicMaintainTime: 1.0,
+    boostGround: 991.67, boostAir: 1058.33, airThrottle: 66.67,
+    boostPerSecond: 33.3, boostMax: 100, boostStart: 33.3,
+    boostMinTime: 0.1,                                      // estimate: a tap boosts for at least this long
+    steerAngle: [[0, 0.534], [500, 0.319], [1000, 0.182], [1500, 0.106], [1750, 0.085], [3000, 0.035]],
+    powerslideSteerAngle: [[0, 0.39235], [2500, 0.1261]],    // estimate (wider than normal at speed)
+    powerslideRise: 5, powerslideFall: 2,
+    powerslideLateralGrip: 0.1, powerslideForwardGrip: [0.5, 0.9],
+    lateralGrip: 4800,                                       // estimate: peak sideways tyre acceleration, uu/s²
+    stickyBase: 0.5,                                         // × gravity, always pressing wheels into the surface
+    stickyDriving: 1.0,                                      // × gravity × (1 − surface up), while throttling or moving
+    stickyMinSpeed: 25,
+    nonStickyGrip: [[0, 0.1], [0.7075, 0.5], [1, 1]],        // estimate: grip vs surface up-component when off the throttle
+    suspension: { stiffness: 500, compressionDamping: 25, reboundDamping: 40, travel: 12 },
+    contactTolerance: 7,                                     // estimate: wheels count as touching this far past full extension
+    restHeight: 17,                                          // estimate: centre of mass above the ground at rest
+    jump: { impulse: 291.67, holdAccel: 1458.33, minHold: 0.025, maxHold: 0.2, doubleJump: 291.67, doubleJumpWindow: 1.25 },
+    flip: { impulse: 500, time: 0.65, deadzone: 0.5,
+      sideSpeedScale: 1.9, backSpeedScale: 2.5, backExtra: 16 / 15 },   // estimates: speed scaling at max speed
+    air: { pitch: 12.46, yaw: 9.11, roll: 38.34, maxAngSpeed: 5.5, damping: [2.8, 1.94, 4.55] },   // damping: estimate
+    mass: 180,                                               // engine mass units (ball = 30)
+  },
+  ball: { radius: 91.25, restHeight: 92.75, mass: 30, maxSpeed: 6000, maxSpin: 6, restitution: 0.6, drag: 0.03, friction: 0.35 },
+  carBall: {
+    friction: 2.0, maxRelSpeed: 4600, verticalScale: 0.35, noseScale: 0.65,
+    extraFactor: [[0, 0.65], [500, 0.65], [2300, 0.55], [4600, 0.30]],   // estimate: added speed per relative speed
+    restitution: 0.3,                                        // estimate
+  },
+  bump: {
+    cooldown: 0.25,
+    ground: [[0, 0], [1400, 1100], [2200, 1530]],            // estimates: velocity given to the bumped car (uu/s)
+    air: [[0, 0], [1400, 1390], [2200, 1945]],
+    up: [[0, 0], [1400, 278], [2200, 417]],
+    minForward: 0.25,
+    carRestitution: 0.1, carFriction: 0.09,                   // estimates: physical car-to-car contact                                        // estimate: share of the half length ahead of the centre that counts as the bumper
+  },
+  demo: { respawnTime: 3.0, coneDeg: 45, respawnXY: [[3072, -4608], [-3072, -4608]] },
+};
 
-// Demolitions: a supersonic car whose nose meets an opposing car inside a 45° cone destroys it.
-const DEMO_COS = Math.cos(THREE.MathUtils.degToRad(45));
-const DEMO_RESPAWN_TIME = 3.0;
-const DEMO_SPAWNS = { blue: [[30.72, -46.08], [-30.72, -46.08]], orange: [[30.72, 46.08], [-30.72, 46.08]] };   // back corners
+// Hitbox presets (length × width × height from the design spec). Centre-of-mass offset, wheel
+// layout and suspension rest lengths are estimates. Local axes: forward, left (half-track), up.
+const HITBOXES = {
+  balanced: { name: 'Balanced', dims: [118.01, 84.20, 36.16], offset: [13.88, 20.75],
+    front: { x: 51.25, y: 25.90, r: 12.50 }, back: { x: -33.75, y: 29.50, r: 15.00 } },
+  long:     { name: 'Long', dims: [127.93, 83.28, 31.30], offset: [9.00, 15.75],
+    front: { x: 50.30, y: 31.10, r: 12.00 }, back: { x: -34.75, y: 33.00, r: 13.50 } },
+  flat:     { name: 'Flat', dims: [128.82, 84.67, 29.39], offset: [9.01, 12.09],
+    front: { x: 49.97, y: 27.80, r: 12.50 }, back: { x: -35.43, y: 20.28, r: 17.00 } },
+  narrow:   { name: 'Narrow', dims: [131.49, 80.52, 30.30], offset: [12.50, 11.75],
+    front: { x: 51.50, y: 26.67, r: 13.50 }, back: { x: -35.75, y: 35.00, r: 15.00 } },
+  mid:      { name: 'Mid', dims: [127.02, 82.19, 34.16], offset: [13.88, 20.75],
+    front: { x: 51.25, y: 25.90, r: 12.50 }, back: { x: -34.00, y: 29.50, r: 15.00 } },
+  tall:     { name: 'Tall', dims: [120.72, 76.71, 41.66], offset: [11.38, 21.50],
+    front: { x: 51.25, y: 25.90, r: 15.00 }, back: { x: -33.75, y: 29.50, r: 15.00 } },
+};
+
+/* ---------- Engine-unit constants derived from the spec ---------- */
+const GRAVITY = -uu(SPEC.gravity);
+const GRAVITY_PRESETS = Object.fromEntries(Object.entries(SPEC.gravityPresets).map(([k, v]) => [k, -uu(v)]));
+const DT = 1 / SPEC.physicsHz;                              // fixed physics step
+const G_ARENA = 1, G_CAR = 2, G_BALL = 4, G_FLOOR = 8;       // collision groups (floor is separate so holes can open in it)
+const BALL_MASK = G_ARENA | G_FLOOR;
+let BALL_R = uu(SPEC.ball.radius), BALL_MASS = SPEC.ball.mass, BALL_MAX_SPEED = uu(SPEC.ball.maxSpeed), BALL_RESTITUTION = SPEC.ball.restitution;
+let BALL_REST = uu(SPEC.ball.restHeight), BALL_MAX_SPIN = SPEC.ball.maxSpin;   // the ball rests with its centre at 92.75 uu
+
+// Current arena (set by setArenaGeometry); engine units
+let ARENA = null, HX = 0, HZ = 0, CEIL = 0, RAMP_R = 0, VC_R = 0;
+let GOAL_HW = 0, GOAL_H = 0, GOAL_D = 0, GOAL_LINE = Infinity, OUTLINE = [], PATH = [];
+
+function octagonOutline(hx, hz, sum) {                       // walked around the arena (inward normal on the left)
+  const cut = hx + hz - sum;
+  return [[hx, -(hz - cut)], [hx, hz - cut], [hx - cut, hz], [-(hx - cut), hz],
+          [-hx, hz - cut], [-hx, -(hz - cut)], [-(hx - cut), -hz], [hx - cut, -hz]];
+}
+const ARENAS = {
+  main: {
+    id: 'main', name: 'Main Arena', markings: 'soccer',
+    outline: octagonOutline(uu(SPEC.arena.halfWidth), uu(SPEC.arena.halfLength), uu(SPEC.arena.cornerSum)),
+    halfX: uu(SPEC.arena.halfWidth), halfZ: uu(SPEC.arena.halfLength),
+    ceil: uu(SPEC.arena.ceiling), rampR: uu(SPEC.arena.rampRadius), cornerR: uu(SPEC.arena.cornerRounding),
+    goals: { hw: uu(SPEC.arena.goal.width) / 2, h: uu(SPEC.arena.goal.height), d: uu(SPEC.arena.goal.depth), line: uu(SPEC.arena.goal.scoreLine) },
+  },
+};
+
+// Vehicle simulation constants in engine units (converted from SPEC.car)
+const CAR = (() => {
+  const s = SPEC.car, mpS = (pts) => pts.map(([v, a]) => [uu(v), a]);
+  return {
+    mass: s.mass,
+    throttle: curve(s.throttle.map(([v, a]) => [uu(v), uu(a)])),   // drive acceleration (m/s²) by forward speed (m/s)
+    maxThrottleSpeed: uu(s.maxDriveSpeed), maxSpeed: uu(s.maxSpeed),
+    brake: uu(s.brake), coast: uu(s.coast), stopBelow: uu(s.stopBelow),
+    supersonicStart: uu(s.supersonic), supersonicMaintain: uu(s.supersonicMaintain), supersonicMaintainTime: s.supersonicMaintainTime,
+    boostAccelGround: uu(s.boostGround), boostAccelAir: uu(s.boostAir), airThrottle: uu(s.airThrottle),
+    boostDrain: s.boostPerSecond, boostMax: s.boostMax, boostStart: s.boostStart, boostMinTime: s.boostMinTime,
+    steerAngle: curve(mpS(s.steerAngle)), slideSteerAngle: curve(mpS(s.powerslideSteerAngle)),
+    slideRise: s.powerslideRise, slideFall: s.powerslideFall, slideLatGrip: s.powerslideLateralGrip, slideFwdGrip: s.powerslideForwardGrip,
+    grip: uu(s.lateralGrip),
+    stickyBase: s.stickyBase, stickyDriving: s.stickyDriving, stickyMinSpeed: uu(s.stickyMinSpeed), stickyMinGravity: uu(325),
+    nonStickyGrip: curve(s.nonStickyGrip),
+    k: s.suspension.stiffness, cComp: s.suspension.compressionDamping, cReb: s.suspension.reboundDamping,
+    travel: uu(s.suspension.travel), bumpK: 20000, contactTol: uu(s.contactTolerance), restH: uu(s.restHeight),
+    jumpImpulse: uu(s.jump.impulse), jumpHoldAccel: uu(s.jump.holdAccel), jumpMinHold: s.jump.minHold, jumpHoldTime: s.jump.maxHold,
+    doubleJump: uu(s.jump.doubleJump), dodgeWindow: s.jump.doubleJumpWindow,
+    dodgeImpulse: uu(s.flip.impulse), flipTime: s.flip.time, dodgeDeadzone: s.flip.deadzone,
+    flipSideScale: s.flip.sideSpeedScale, flipBackScale: s.flip.backSpeedScale, flipBackExtra: s.flip.backExtra,
+    torque: [s.air.pitch, s.air.yaw, s.air.roll], damp: s.air.damping, maxAngVel: s.air.maxAngSpeed,
+  };
+})();
+
+// Selectable vehicles: each body style has a default hitbox (any hitbox can be fitted to it)
+const VEHICLES = {
+  pulse:  { name: 'Pulse GT', hitbox: 'balanced', body: 'coupe' },
+  sabre:  { name: 'Sabre LX', hitbox: 'long', body: 'longcoupe' },
+  slab:   { name: 'Slab RS', hitbox: 'flat', body: 'wedge' },
+  spear:  { name: 'Spear XR', hitbox: 'narrow', body: 'dart' },
+  vector: { name: 'Vector S', hitbox: 'mid', body: 'hatch' },
+  rhino:  { name: 'Rhino V', hitbox: 'tall', body: 'van' },
+};
+let BALL = { key: 'ball', shape: 'sphere', friction: SPEC.ball.friction };                 // current mode's ball (see section 7)
+
+const FORMATIONS = SPEC.kickoff.map((k) => ({ name: k.name, a: [uu(k.x), uu(k.y)], yaw: THREE.MathUtils.degToRad(k.yaw) }));
+const SPAWN_Y = uu(SPEC.spawnHeight);
+
+// Demolitions: a supersonic car whose leading face meets an opposing car inside the cone destroys it.
+const DEMO_COS = Math.cos(THREE.MathUtils.degToRad(SPEC.demo.coneDeg));
+const DEMO_RESPAWN_TIME = SPEC.demo.respawnTime;
+const DEMO_SPAWNS = { blue: SPEC.demo.respawnXY.map(([x, y]) => [uu(x), uu(y)]), orange: SPEC.demo.respawnXY.map(([x, y]) => [-uu(x), -uu(y)]) };
 const SAVE_RANGE = 10;                  // a cleared shot counts as a save within 10 m of your own goal
 const GOAL_CELEBRATION = 2.0;           // seconds of goal explosion before the instant replay
 const REPLAY_SECONDS = 5.0, REPLAY_SPEED = 0.65;
 const QUICK_CHAT = ['Nice shot!', 'What a save!', 'Great pass!', 'Calculated.'];
 
-// Boost pads: (X = width, Z = length), mirrored.
+// Boost pads: engine (x, z) pairs, mirrored across both axes
 function mirrored(list) {
   const out = [];
   for (const [x, z] of list) {
@@ -402,9 +585,8 @@ function mirrored(list) {
   }
   return out;
 }
-const PADS_BIG = mirrored([[35.84, 0], [30.72, 40.96]]);                                    // 6
-const PADS_SMALL = mirrored([[10.24, 0], [0, 10.24], [0, 28.16], [0, 42.40], [20.48, 10.36],
-  [17.88, 23.00], [9.40, 33.08], [35.84, 24.84], [17.92, 41.84]]);                          // 28
+const PADS_BIG = mirrored(SPEC.boostPads.largeXY.map(([x, y]) => [uu(x), uu(y)]));    // 6
+const PADS_SMALL = mirrored(SPEC.boostPads.smallXY.map(([x, y]) => [uu(x), uu(y)]));  // 28
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -426,46 +608,71 @@ const matCar = new CANNON.Material('car');
 const matBall = new CANNON.Material('ball');
 // Ball bounces are applied exactly in ballBounce() (cannon's soft-contact restitution varies with
 // penetration depth), so the solver contact itself is inelastic.
-world.addContactMaterial(new CANNON.ContactMaterial(matBall, matArena, { friction: 0.35, restitution: 0, contactEquationStiffness: 1e8 }));
+// Ball bounce and surface friction are both applied in ballBounce(): cannon-es compares its friction limit with the
+// per-step impulse without the time step, which makes its friction effectively unlimited.
+world.addContactMaterial(new CANNON.ContactMaterial(matBall, matArena, { friction: 0, restitution: 0, contactEquationStiffness: 1e8 }));
 world.addContactMaterial(new CANNON.ContactMaterial(matCar, matArena, { friction: 0.08, restitution: 0.05 }));
-world.addContactMaterial(new CANNON.ContactMaterial(matCar, matCar, { friction: 0.1, restitution: 0.3 }));   // car bumps
+world.addContactMaterial(new CANNON.ContactMaterial(matCar, matCar, { friction: SPEC.bump.carFriction, restitution: SPEC.bump.carRestitution }));   // bump impulses are added on top (carCarContacts)
 
-/* ---------- Arena path: the base outline of the walls, with rounded vertical joints ---------- */
-const PATH = (() => {
-  const n = OCT.length, tv = VC_R * Math.tan(Math.PI / 8);
-  const dir = [], nrm = [];
+/* ---------- Arena geometry (rebuildable: each game mode can load its own arena) ----------
+   The playable floor is a convex outline with rounded vertical joints (PATH: lines + arcs).
+   Floor-to-wall and wall-to-ceiling transitions are quarter-circle ramps of radius RAMP_R. */
+function buildPath(outline, R, goals) {
+  const n = outline.length, dir = [], nrm = [], tv = [];
   for (let i = 0; i < n; i++) {
-    const a = OCT[i], b = OCT[(i + 1) % n];
+    const a = outline[i], b = outline[(i + 1) % n];
     const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
     dir.push([dx / L, dz / L]);
     nrm.push([-dz / L, dx / L]);          // inward normal
+  }
+  for (let j = 0; j < n; j++) {           // tangent length of the rounding at each vertex
+    const d0 = dir[(j - 1 + n) % n], d1 = dir[j];
+    tv.push(R * Math.tan(Math.acos(clamp(d0[0] * d1[0] + d0[1] * d1[1], -1, 1)) / 2));
   }
   const segs = [];
   const line = (a, b, d, m, kind = 'wall', post = 0) =>
     ({ type: 'line', a, b, d, m, kind, post, len: Math.hypot(b[0] - a[0], b[1] - a[1]) });
   for (let i = 0; i < n; i++) {
-    const a = OCT[i], b = OCT[(i + 1) % n], d = dir[i], m = nrm[i];
-    const s = [a[0] + d[0] * tv, a[1] + d[1] * tv], e = [b[0] - d[0] * tv, b[1] - d[1] * tv];
-    if (Math.abs(d[1]) < 1e-6) {        // back wall (runs along X) – split around the goal mouth
+    const a = outline[i], b = outline[(i + 1) % n], d = dir[i], m = nrm[i], t0 = tv[i], t1 = tv[(i + 1) % n];
+    const s = [a[0] + d[0] * t0, a[1] + d[1] * t0], e = [b[0] - d[0] * t1, b[1] - d[1] * t1];
+    if (goals && Math.abs(d[1]) < 1e-6) {  // end wall (runs along X) – split around the goal mouth
       const sx = Math.sign(d[0]);
-      const p1 = [-sx * GOAL_HW, s[1]], p2 = [sx * GOAL_HW, s[1]];
+      const p1 = [-sx * goals.hw, s[1]], p2 = [sx * goals.hw, s[1]];
       segs.push(line(s, p1, d, m, 'wall', 2));   // post at end
       segs.push(line(p1, p2, d, m, 'mouth'));
       segs.push(line(p2, e, d, m, 'wall', 1));   // post at start
     } else segs.push(line(s, e, d, m));
     const d2 = dir[(i + 1) % n];
-    const tout = [b[0] + d2[0] * tv, b[1] + d2[1] * tv];
-    const O = [e[0] + m[0] * VC_R, e[1] + m[1] * VC_R];
+    const tout = [b[0] + d2[0] * t1, b[1] + d2[1] * t1];
+    const O = [e[0] + m[0] * R, e[1] + m[1] * R];
     const a0 = Math.atan2(e[1] - O[1], e[0] - O[0]);
     let sw = Math.atan2(tout[1] - O[1], tout[0] - O[0]) - a0;
     while (sw > Math.PI) sw -= 2 * Math.PI;
     while (sw < -Math.PI) sw += 2 * Math.PI;
-    segs.push({ type: 'arc', O, R: VC_R, a0, sw, len: VC_R * Math.abs(sw), kind: 'wall' });
+    segs.push({ type: 'arc', O, R, a0, sw, len: R * Math.abs(sw), kind: 'wall' });
   }
   let off = 0;
   for (const s of segs) { s.off = off; off += s.len; }
   return segs;
-})();
+}
+function setArenaGeometry(def) {
+  ARENA = def;
+  HX = def.halfX; HZ = def.halfZ; CEIL = def.ceil; RAMP_R = def.rampR; VC_R = def.cornerR;
+  const g = def.goals;
+  GOAL_HW = g ? g.hw : 0; GOAL_H = g ? g.h : 0; GOAL_D = g ? g.d : 0; GOAL_LINE = g ? g.line : Infinity;
+  OUTLINE = def.outline;
+  PATH = buildPath(OUTLINE, VC_R, g);
+}
+// Signed distance from (x, z) to the outline (positive inside), ignoring the rounded joints.
+function outlineDistance(x, z) {
+  let best = Infinity;
+  for (let i = 0, n = OUTLINE.length; i < n; i++) {
+    const a = OUTLINE[i], b = OUTLINE[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+    best = Math.min(best, ((x - a[0]) * -dz + (z - a[1]) * dx) / L);
+  }
+  return best;
+}
+const insideOutline = (x, z, margin = 0) => outlineDistance(x, z) > margin;
 
 // Base point B, inward normal m and travel direction d at parameter t ∈ [0,1].
 function segFrame(sg, t) {
@@ -487,9 +694,9 @@ const PROF = {
    The playable volume is convex, so every box below sits behind a tangent plane of the
    true surface: it can never poke into the arena, only approximate the curve from outside. */
 const arenaBodies = [];
-function newArenaBody() {
+function newArenaBody(group = G_ARENA) {
   const b = new CANNON.Body({ mass: 0, type: CANNON.Body.STATIC, material: matArena });
-  b.collisionFilterGroup = G_ARENA;
+  b.collisionFilterGroup = group;
   b.collisionFilterMask = G_CAR | G_BALL;
   b.isArena = true;
   arenaBodies.push(b);
@@ -524,9 +731,10 @@ function buildRampBoxes(body, sg, prof, nPhi, nTheta) {
       }
     }
   } else {
-    const dAng = Math.abs(sg.sw) / nTheta;
-    for (let j = 0; j < nTheta; j++) {
-      const f = segFrame(sg, (j + 0.5) / nTheta);
+    const nT = Math.max(nTheta, Math.ceil(Math.abs(sg.sw) / (Math.PI / 12)));
+    const dAng = Math.abs(sg.sw) / nT;
+    for (let j = 0; j < nT; j++) {
+      const f = segFrame(sg, (j + 0.5) / nT);
       const X = new THREE.Vector3(f.dx, 0, f.dz);
       for (let k = 0; k < nPhi; k++) {
         const pr = prof((k + 0.5) * dPhi);
@@ -539,9 +747,10 @@ function buildRampBoxes(body, sg, prof, nPhi, nTheta) {
   }
 }
 function buildCornerWallBoxes(body, sg, nTheta) {
-  const dAng = Math.abs(sg.sw) / nTheta;
-  for (let j = 0; j < nTheta; j++) {
-    const f = segFrame(sg, (j + 0.5) / nTheta);
+  const nT = Math.max(nTheta, Math.ceil(Math.abs(sg.sw) / (Math.PI / 12)));
+  const dAng = Math.abs(sg.sw) / nT;
+  for (let j = 0; j < nT; j++) {
+    const f = segFrame(sg, (j + 0.5) / nT);
     const X = new THREE.Vector3(f.dx, 0, f.dz), N = new THREE.Vector3(f.mx, 0, f.mz);
     addFaceBox(body, f.bx, CEIL / 2, f.bz, X, N, sg.R * Math.tan(dAng / 2) * 1.3 + 0.08, CEIL / 2 + 1);
   }
@@ -555,20 +764,25 @@ function addAABox(body, x0, y0, z0, x1, y1, z1) {
   body.addShape(new CANNON.Box(new CANNON.Vec3((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2)),
     new CANNON.Vec3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2));
 }
-(function buildArenaPhysics() {
+let floorBody = null;
+function buildArenaPhysics() {
+  for (const b of arenaBodies) world.removeBody(b);
+  arenaBodies.length = 0;
+  floorBody = newArenaBody(G_FLOOR);
+  addPlane(floorBody, [0, 0, 0], [0, 1, 0]);
   const planes = newArenaBody();
-  addPlane(planes, [0, 0, 0], [0, 1, 0]);                     // floor
   addPlane(planes, [0, CEIL, 0], [0, -1, 0]);                 // ceiling
-  addPlane(planes, [HX, 0, 0], [-1, 0, 0]);                   // side walls
-  addPlane(planes, [-HX, 0, 0], [1, 0, 0]);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1])         // 45° corner walls
-    addPlane(planes, [sx * HX, 0, sz * (HZ - CUT)], [-sx * Math.SQRT1_2, 0, -sz * Math.SQRT1_2]);
-
-  for (const sz of [-1, 1]) {                                 // back walls with goal openings + goal boxes
+  const n = OUTLINE.length, g = ARENA.goals, W = HX + 2;
+  for (let i = 0; i < n; i++) {                               // one plane per wall, except end walls with a goal
+    const a = OUTLINE[i], b = OUTLINE[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+    if (g && Math.abs(dz) < 1e-6) continue;
+    addPlane(planes, [a[0], 0, a[1]], [-dz / L, 0, dx / L]);
+  }
+  if (g) for (const sz of [-1, 1]) {                          // end walls with goal openings + goal boxes
     const b = newArenaBody();
     const z0 = sz > 0 ? HZ : -HZ - 1, z1 = sz > 0 ? HZ + 1 : -HZ;
-    addAABox(b, -32, -1, z0, -GOAL_HW, CEIL + 1, z1);
-    addAABox(b, GOAL_HW, -1, z0, 32, CEIL + 1, z1);
+    addAABox(b, -W, -1, z0, -GOAL_HW, CEIL + 1, z1);
+    addAABox(b, GOAL_HW, -1, z0, W, CEIL + 1, z1);
     addAABox(b, -GOAL_HW, GOAL_H, z0, GOAL_HW, CEIL + 1, z1);
     const zb0 = sz > 0 ? HZ + GOAL_D : -HZ - GOAL_D - 1, zb1 = sz > 0 ? HZ + GOAL_D + 1 : -HZ - GOAL_D;
     addAABox(b, -GOAL_HW - 1, -1, zb0, GOAL_HW + 1, GOAL_H + 1, zb1);
@@ -582,8 +796,9 @@ function addAABox(body, x0, y0, z0, x1, y1, z1) {
     const cb = newArenaBody(); cb.surf = 'ceil'; buildRampBoxes(cb, sg, PROF.ceil, 6, 3);
     if (sg.type === 'arc') { const vb = newArenaBody(); vb.surf = 'vwall'; buildCornerWallBoxes(vb, sg, 4); }
   }
-  for (const b of arenaBodies) world.addBody(b);
-})();
+  if (ARENA.buildExtras) ARENA.buildExtras();                 // rims and baskets, etc.
+  for (const b of arenaBodies) if (b.shapes.length) world.addBody(b);
+}
 
 /* ---------- Smooth (analytic) surface normals for the curved parts ----------
    The collision boxes are flat facets; wheels use the true curve's normal so the car
@@ -622,23 +837,23 @@ function surfaceNormal(res, out) {
 }
 
 
+setArenaGeometry(ARENAS.main);
+buildArenaPhysics();
+
 /* ---------- Ball body ---------- */
 const ballBody = new CANNON.Body({ mass: BALL_MASS, material: matBall, linearDamping: 0.03, angularDamping: 0.02 });
-ballBody.addShape(new CANNON.Sphere(BALL_R));
+ballBody.addShape(new CANNON.Sphere(BALL_REST));         // arena contact sphere (cars use BALL_R)
 ballBody.collisionFilterGroup = G_BALL;
-ballBody.collisionFilterMask = G_ARENA;
-// cannon's friction constraint behaves as if a sphere's inertia were ~1.67× larger; halving it makes a
-// skidding ball settle into rolling at ~75% of its speed (≈ a solid ball), so ground shots keep their pace.
-ballBody.inertia.scale(0.5, ballBody.inertia);
-ballBody.invInertia.set(1 / ballBody.inertia.x, 1 / ballBody.inertia.y, 1 / ballBody.inertia.z);
-ballBody.updateInertiaWorld(true);
+ballBody.collisionFilterMask = BALL_MASK;
 ballBody.allowSleep = false;
 world.addBody(ballBody);
 
 /* =============================================================================
    3. MATCH SETTINGS & MUTATORS
    ============================================================================= */
-const DEFAULT_SETTINGS = { teamSize: 1, paint: '#1a5fe0', accent: '#c9dcff', boost: '#ff7a1a', gravity: 'normal', boomer: false, unlimited: false };
+const DEFAULT_SETTINGS = { teamSize: 1, paint: '#1a5fe0', accent: '#c9dcff', boost: '#ff7a1a', gravity: 'normal', boomer: false, unlimited: false,
+  vehicle: 'pulse', hitbox: 'auto', mode: 'classic', recharge: false,
+  matchLength: 300, units: 'kmh', fov: 106, camDist: 280, camHeight: 105, camStiff: 1, volume: 0.8, glow: true, help: true };
 const HEX = /^#[0-9a-f]{6}$/i;
 function loadSettings() {
   let s = {};
@@ -648,47 +863,73 @@ function loadSettings() {
   if (!Object.prototype.hasOwnProperty.call(GRAVITY_PRESETS, out.gravity)) out.gravity = 'normal';
   for (const k of ['paint', 'accent', 'boost']) if (!HEX.test(out[k])) out[k] = DEFAULT_SETTINGS[k];
   out.boomer = !!out.boomer; out.unlimited = !!out.unlimited;
+  if (!VEHICLES[out.vehicle]) out.vehicle = 'pulse';
+  if (![0, 180, 300, 600].includes(out.matchLength)) out.matchLength = 300;
+  if (!['kmh', 'mph', 'uu'].includes(out.units)) out.units = 'kmh';
+  const num = (k, a, b) => { out[k] = Number.isFinite(+out[k]) ? clamp(+out[k], a, b) : DEFAULT_SETTINGS[k]; };
+  num('fov', 70, 120); num('camDist', 200, 420); num('camHeight', 60, 180); num('camStiff', 0.4, 1.6); num('volume', 0, 1);
+  out.glow = out.glow !== false; out.help = out.help !== false; out.recharge = !!out.recharge;
+  if (!['classic', 'icepuck', 'seeker', 'rimshot', 'shatter'].includes(out.mode)) out.mode = 'classic';
+  if (out.hitbox !== 'auto' && !HITBOXES[out.hitbox]) out.hitbox = 'auto';
   return out;
 }
 function saveSettings() {
   try { localStorage.setItem('boostArena.settings', JSON.stringify(settings)); } catch (e) { /* storage unavailable (private mode / file://) */ }
 }
 let settings = loadSettings();
-const mut = { gravityY: GRAVITY, ballCap: BALL_MAX_SPEED, restitution: BALL_RESTITUTION, hitScale: 1, unlimited: false };
+const mut = { gravityY: GRAVITY, ballCap: BALL_MAX_SPEED, restitution: BALL_RESTITUTION, hitScale: 1, unlimited: false, recharge: 0 };
 function applyMutators(s = settings) {
   mut.gravityY = GRAVITY_PRESETS[s.gravity];
   world.gravity.set(0, mut.gravityY, 0);
   mut.ballCap = BALL_MAX_SPEED * (s.boomer ? 1.5 : 1);  // Boomer: 1.5× ball speed (60 → 90 m/s)…
   mut.restitution = BALL_RESTITUTION * (s.boomer ? 1.5 : 1);   // …and 1.5× bounciness (0.60 → 0.90)
   mut.hitScale = s.boomer ? 1.5 : 1;
-  mut.unlimited = !!s.unlimited;
+  mut.unlimited = !!s.unlimited || !!MODE.unlimitedBoost;
+  mut.recharge = MODE.recharge || (s.recharge ? 10 : 0);
 }
 
 /* =============================================================================
-   4. CARS (raycast suspension + simulation forces)
+   4. VEHICLES — hitbox presets, raycast suspension, tyres, jumps, flips, air control
+   Every car runs the same simulation; hitboxes change the collision box, the centre of
+   mass offset, the wheel layout (and so the wheelbase used by the steering geometry).
    ============================================================================= */
 const NO_INPUT = { throttle: 0, steer: 0, pitch: 0, roll: 0, jump: false, boost: false, drift: false, rollMod: false, jumpEdge: false };
 const cars = [];                         // mutated in place so references stay valid
 let player = null;
 
+// Hitbox geometry in engine units. Local axes: x = left, y = up, z = forward; origin = centre of mass.
+function makeHitbox(key) {
+  const h = HITBOXES[key] || HITBOXES.balanced;
+  const L = uu(h.dims[0]), W = uu(h.dims[1]), H = uu(h.dims[2]);
+  const off = [0, uu(h.offset[1]), uu(h.offset[0])];        // box centre relative to the centre of mass
+  const restH = CAR.restH;
+  const wheel = (w, side) => {
+    const r = uu(w.r), attach = [side * uu(w.y), off[1], uu(w.x)];   // mounts at the hitbox centre height
+    const reach = attach[1] + restH;                          // mount → ground with the CoM at rest height
+    return { attach, r, reach, rest: reach - r, rayLen: reach + CAR.contactTol + 0.1 };
+  };
+  return { key, name: h.name, dims: h.dims, L, W, H, half: [W / 2, H / 2, L / 2], off,
+    wheels: [wheel(h.front, 1), wheel(h.front, -1), wheel(h.back, 1), wheel(h.back, -1)],
+    wheelbase: uu(h.front.x - h.back.x) };
+}
+
 function createCar(team, opts = {}) {
   const body = new CANNON.Body({ mass: CAR.mass, material: matCar, linearDamping: 0, angularDamping: 0 });
-  body.addShape(new CANNON.Box(new CANNON.Vec3(CAR.half[0], CAR.half[1], CAR.half[2])));
   body.collisionFilterGroup = G_CAR;
-  body.collisionFilterMask = G_ARENA | G_CAR;            // car ↔ ball is handled by carBallCollision()
+  body.collisionFilterMask = carMask();                  // the ball is handled by carBallCollision(); a puck by cannon
   body.allowSleep = false;
   const car = {
     team, name: opts.name || team, isPlayer: !!opts.isPlayer, style: opts.style, body, inWorld: false, active: false,
+    vehicle: opts.vehicle || 'pulse', geo: null, wheels: [],
     demolished: false, respawnT: 0, demoPos: new THREE.Vector3(),
-    boost: CAR.boostStart,
-    wheels: CAR.wheelPos.map((p) => ({ local: new CANNON.Vec3(p[0], p[1], p[2]), from: new CANNON.Vec3(), to: new CANNON.Vec3(),
-      contact: false, dist: CAR.rayLen, visDist: CAR.restLen, spin: 0 })),
+    boost: CAR.boostStart, boostStartT: -10,
     contacts: 0, normal: new CANNON.Vec3(0, 1, 0), nPrev: new CANNON.Vec3(0, 1, 0), wasGrounded: false, onGround: true,
-    hasJumped: false, jumpTime: -10, jumpHold: 0, secondUsed: false, leftGroundTime: -10,
-    flip: null, boosting: false, drifting: false, driftRelease: -10, supersonic: false,
+    hasJumped: false, jumping: false, jumpTime: -10, jumpEnd: -10, jumpElapsed: 0, secondUsed: false, leftGroundTime: -10,
+    flip: null, boosting: false, slide: 0, drifting: false, supersonic: false, ssLowT: 0,
     chassisContact: false, chassisN: new CANNON.Vec3(0, 1, 0), stuckT: 0, recoverCD: 0,
     speed: 0, fwdSpeed: 0, steer: 0, ballTouching: false, lastHitTime: -1, touches: 0,
     flipResets: 0, onBallAll: false, wavedashes: 0, wavedashT: -10, wdUntil: 0, preV: new CANNON.Vec3(), roleCost: 0,
+    bumpCD: new Map(), bumps: 0,
     stats: { goals: 0, assists: 0, saves: 0, shots: 0, demos: 0 },
     brain: opts.isPlayer ? null : AI.createBrain(),
     slot: null,
@@ -696,7 +937,18 @@ function createCar(team, opts = {}) {
     vis: null, shadow: null, tag: null,
   };
   body.car = car;
+  setCarHitbox(car, opts.hitbox || VEHICLES[car.vehicle].hitbox);
   return car;
+}
+// (Re)build the collision box and wheels for a hitbox preset
+function setCarHitbox(car, key) {
+  const geo = makeHitbox(key), b = car.body;
+  while (b.shapes.length) b.removeShape(b.shapes[0]);
+  b.addShape(new CANNON.Box(new CANNON.Vec3(geo.half[0], geo.half[1], geo.half[2])), new CANNON.Vec3(geo.off[0], geo.off[1], geo.off[2]));
+  b.updateMassProperties();
+  car.geo = geo;
+  car.wheels = geo.wheels.map((w) => ({ ...w, local: new CANNON.Vec3(w.attach[0], w.attach[1], w.attach[2]),
+    from: new CANNON.Vec3(), to: new CANNON.Vec3(), contact: false, dist: w.rayLen, visDist: w.reach, spin: 0 }));
 }
 function addCarToWorld(car) {
   if (!car.inWorld) { world.addBody(car.body); car.inWorld = true; }
@@ -713,43 +965,12 @@ const vUp = new CANNON.Vec3(), vFwd = new CANNON.Vec3(), vLeft = new CANNON.Vec3
 const tA = new CANNON.Vec3(), tB = new CANNON.Vec3(), tC = new CANNON.Vec3(), tD = new CANNON.Vec3();
 const qTmp = new CANNON.Quaternion(), qTmp2 = new CANNON.Quaternion();
 const rayRes = new CANNON.RaycastResult(), downRes = new CANNON.RaycastResult();
-const RAY_OPTS = { collisionFilterMask: G_ARENA, skipBackfaces: true };
-const _rf = new CANNON.Vec3(), _rt = new CANNON.Vec3();
+const RAY_OPTS = { collisionFilterMask: G_ARENA | G_FLOOR, skipBackfaces: true };
+const _rf = new CANNON.Vec3(), _rt = new CANNON.Vec3(), qDamp = new CANNON.Vec3();
 
-const CURV = [[0, 0.69], [5, 0.398], [10, 0.235], [15, 0.1375], [17.5, 0.11], [23, 0.088]];   // turn curvature (1/m) vs speed
-function curvature(v) {
-  if (v >= CURV[CURV.length - 1][0]) return CURV[CURV.length - 1][1];
-  for (let i = 1; i < CURV.length; i++) if (v < CURV[i][0]) {
-    const [v0, c0] = CURV[i - 1], [v1, c1] = CURV[i];
-    return lerp(c0, c1, (v - v0) / (v1 - v0));
-  }
-  return CURV[0][1];
-}
-function throttleAccel(v) {               // 16 m/s² from rest → 1.6 at 14.0 m/s → 0 at 14.1 m/s
-  if (v < CAR.throttleTaper) return CAR.throttleAccel0 - (CAR.throttleAccel0 - 1.6) * v / CAR.throttleTaper;
-  if (v < CAR.maxThrottleSpeed) return 1.6 * (CAR.maxThrottleSpeed - v) / (CAR.maxThrottleSpeed - CAR.throttleTaper);
-  return 0;
-}
 function carAxes(car) {
   const q = car.body.quaternion;
   q.vmult(LOCAL_UP, vUp); q.vmult(LOCAL_FWD, vFwd); q.vmult(LOCAL_LEFT, vLeft);
-}
-// Swing the velocity (in the surface plane) toward the car's heading by up to maxRot radians, keeping its speed.
-function alignVelocity(v, n, ft, maxRot) {
-  const vn = v.dot(n);
-  const px = v.x - n.x * vn, py = v.y - n.y * vn, pz = v.z - n.z * vn, ps = Math.hypot(px, py, pz);
-  if (ps < 1) return;
-  const s = px * ft.x + py * ft.y + pz * ft.z >= 0 ? 1 : -1;     // driving forwards or in reverse
-  const hx = ft.x * s, hy = ft.y * s, hz = ft.z * s;
-  const ux = px / ps, uy = py / ps, uz = pz / ps;
-  const c = clamp(ux * hx + uy * hy + uz * hz, -1, 1), ang = Math.acos(c);
-  if (ang < 1e-4) return;
-  const rot = Math.min(ang, maxRot);
-  let qx = hx - ux * c, qy = hy - uy * c, qz = hz - uz * c;
-  const ql = Math.hypot(qx, qy, qz) || 1;
-  qx /= ql; qy /= ql; qz /= ql;
-  const cr = Math.cos(rot), sr = Math.sin(rot);
-  v.set((ux * cr + qx * sr) * ps + n.x * vn, (uy * cr + qy * sr) * ps + n.y * vn, (uz * cr + qz * sr) * ps + n.z * vn);
 }
 // Does a wheel's suspension ray (from o along −up) reach the ball within maxLen?
 function rayHitsBall(o, up, maxLen) {
@@ -763,49 +984,58 @@ function rayHitsBall(o, up, maxLen) {
   const t = -b - Math.sqrt(disc);
   return t >= 0 && t <= maxLen;
 }
-function heightAboveGround(car) {                         // height above the surface below, ≈ 0 when resting on the wheels
+function heightAboveGround(car) {                         // centre-of-mass height above the surface below, minus rest height
   const p = car.body.position;
   _rf.set(p.x, p.y, p.z); _rt.set(p.x, p.y - 4, p.z);
   downRes.reset();
-  return world.raycastClosest(_rf, _rt, RAY_OPTS, downRes) ? downRes.distance - 0.33 : Infinity;
+  return world.raycastClosest(_rf, _rt, RAY_OPTS, downRes) ? downRes.distance - CAR.restH : Infinity;
 }
 function timeToFloor(car, vy) {                            // seconds until the wheels reach the floor below
   const h = heightAboveGround(car);
   if (h > 1.5) return Infinity;
-  const gap = Math.max(0, h - 0.09), g = -mut.gravityY;    // the wheel rays touch ~0.09 m above rest height
+  const gap = Math.max(0, h - CAR.contactTol), g = -mut.gravityY;
   if (gap <= 0) return 0;
   if (g < 0.01) return vy < -0.05 ? gap / -vy : Infinity;
   return (vy + Math.sqrt(vy * vy + 2 * g * gap)) / g;
 }
 
 function carPreStep(car, dt, c, jumpEdge) {
-  const b = car.body, v = b.velocity, w = b.angularVelocity;
+  const b = car.body, v = b.velocity, w = b.angularVelocity, m = b.mass;
   carAxes(car);
   car.steer = c.steer;
 
-  // --- suspension raycasts ---
+  // --- suspension: one ray per wheel; force = mass × (stiffness × compression − damping × speed) ---
   let contacts = 0;
+  const contactsGuess = car.contacts || 4;
   const nSum = tD.set(0, 0, 0);
   for (const wh of car.wheels) {
     b.pointToWorldFrame(wh.local, wh.from);
-    wh.to.set(wh.from.x - vUp.x * CAR.rayLen, wh.from.y - vUp.y * CAR.rayLen, wh.from.z - vUp.z * CAR.rayLen);
+    wh.to.set(wh.from.x - vUp.x * wh.rayLen, wh.from.y - vUp.y * wh.rayLen, wh.from.z - vUp.z * wh.rayLen);
     rayRes.reset();
     const hit = world.raycastClosest(wh.from, wh.to, RAY_OPTS, rayRes);
-    if (hit && rayRes.distance <= CAR.restLen + CAR.contactTol) {
+    if (hit && rayRes.distance <= wh.reach + CAR.contactTol) {
       contacts++;
       wh.contact = true; wh.dist = rayRes.distance;
       nSum.vadd(surfaceNormal(rayRes, tA), nSum);
-      const x = Math.max(0, CAR.restLen - rayRes.distance);
-      wh.from.vsub(b.position, tA);                       // lever arm
-      w.cross(tA, tB); tB.vadd(v, tB);                     // velocity of the attachment point
-      let F = x > 0 ? CAR.k * x - CAR.c * tB.dot(vUp) : 0;
-      if (x > CAR.bumpStart) F += CAR.bumpK * (x - CAR.bumpStart);
-      F = clamp(F, 0, CAR.maxF);
-      tC.set(vUp.x * F, vUp.y * F, vUp.z * F);
-      b.applyForce(tC, tA);
+      const x = wh.reach - rayRes.distance;                 // compression (no spring force past full extension)
+      if (x > 0) {
+        wh.from.vsub(b.position, tA);                       // lever arm
+        w.cross(tA, tB); tB.vadd(v, tB);                     // velocity of the mount point
+        const vs = tB.dot(vUp);                              // < 0: compressing
+        // damper integrated implicitly (stable at 120 Hz for every hitbox): c / (1 + c·dt·k), where k is
+        // the inverse effective mass at this mount shared by the wheels in contact
+        tA.cross(vUp, tC); carInvInertia(b, tC, qDamp);
+        const kInv = (1 / m + tC.dot(qDamp)) * m * Math.max(1, contactsGuess);
+        const cd = (vs < 0 ? CAR.cComp : CAR.cReb);
+        let a = CAR.k * Math.min(x, CAR.travel) - cd / (1 + cd * dt * kInv) * vs;
+        if (x > CAR.travel) a += CAR.bumpK * (x - CAR.travel);   // past the 12 uu travel: bump stop
+        const F = Math.max(0, a) * m;
+        tC.set(vUp.x * F, vUp.y * F, vUp.z * F);
+        b.applyForce(tC, tA);
+      }
     } else {
       wh.contact = false;
-      wh.dist = hit ? Math.min(rayRes.distance, CAR.rayLen) : CAR.rayLen;
+      wh.dist = hit ? Math.min(rayRes.distance, wh.rayLen) : wh.rayLen;
     }
   }
   car.contacts = contacts;
@@ -817,16 +1047,16 @@ function carPreStep(car, dt, c, jumpEdge) {
     car.onGround = true; car.hasJumped = false; car.secondUsed = false;
   } else if (contacts === 0 && car.onGround) {
     car.onGround = false;
-    if (!car.hasJumped) car.leftGroundTime = simTime;    // drove off a surface: flip stays available
+    if (!car.hasJumped) car.leftGroundTime = simTime;    // drove off a surface: the flip stays available
   }
   // flip reset: all four wheels landing on the ball while airborne silently gives the dodge back
   let onBall = 0;
-  if (contacts === 0 && ballVisible && ballBody.type === CANNON.Body.DYNAMIC)
-    for (const wh of car.wheels) if (rayHitsBall(wh.from, vUp, CAR.restLen + CAR.contactTol)) onBall++;
+  if (contacts === 0 && ballVisible && ballBody.type === CANNON.Body.DYNAMIC && BALL.shape === 'sphere')
+    for (const wh of car.wheels) if (rayHitsBall(wh.from, vUp, wh.reach + CAR.contactTol)) onBall++;
   if (onBall === 4 && !car.onBallAll && (car.hasJumped || car.secondUsed)) { car.hasJumped = false; car.secondUsed = false; car.flipResets++; }
   car.onBallAll = onBall === 4;
-  // wavedash: the wheels plant straight out of a low dodge. The fall is soaked into the floor
-  // (no suspension bounce), the flip is cancelled and the horizontal dodge burst is kept.
+  // wavedash: the wheels plant straight out of a low dodge; the fall is soaked into the floor,
+  // the flip is cancelled and the horizontal dodge burst is kept
   if (contacts >= 2 && car.wdUntil > simTime && (!car.flip || car.flip.wavedash)) {
     const vn = v.dot(n);
     if (vn < 0) v.addScaledVector(-vn, n, v);
@@ -836,16 +1066,19 @@ function carPreStep(car, dt, c, jumpEdge) {
     FX.dust(car);
   }
 
-  const boosting = c.boost && car.boost > 0;
-  const drifting = !!c.drift && contacts >= 2;
-  if (car.drifting && !drifting) car.driftRelease = simTime;
-  car.drifting = drifting;
+  // --- powerslide amount: ramps in at 5/s, out at 2/s ---
+  car.slide = c.drift ? Math.min(1, car.slide + CAR.slideRise * dt) : Math.max(0, car.slide - CAR.slideFall * dt);
+  const h = contacts >= 2 ? car.slide : 0;
+  car.drifting = h > 0.05;
+
+  // --- boost: needs fuel to start, then runs for at least the minimum boost time ---
+  if (c.boost && car.boost > 0 && !car.boosting) car.boostStartT = simTime;
+  const boosting = car.boost > 0 && (c.boost || (car.boosting && simTime - car.boostStartT < CAR.boostMinTime - 1e-6));
 
   // --- grounded driving ---
   if (contacts > 0 && !jumpGrace) {
     const gf = Math.min(1, contacts / 3);
     // follow the surface curvature: rotate velocity and chassis with the surface normal
-    // (keeps speed through ramps and carries the car onto walls / the ceiling)
     if (car.wasGrounded && contacts >= 3) {
       const cosA = clamp(car.nPrev.dot(n), -1, 1);
       if (cosA < 0.999999 && cosA > 0.968) {
@@ -863,33 +1096,38 @@ function carPreStep(car, dt, c, jumpEdge) {
     const ft = tA.set(vFwd.x - n.x * fd, vFwd.y - n.y * fd, vFwd.z - n.z * fd);
     ft.normalize();
     const rt = ft.cross(n, tB);                            // right, along the surface
-    const vf = v.dot(ft);
+    const vf = v.dot(ft), vr0 = v.dot(rt), spd = Math.abs(vf);
     car.fwdSpeed = vf;
-    let thr = c.throttle;
-    if (boosting) thr = 1;                                 // boosting implies full throttle
+    const throttling = Math.abs(c.throttle) > 0.02 || boosting;
+    // tyre grip: off the throttle on a steep surface the tyres lose most of their grip
+    const surfGrip = throttling ? 1 : CAR.nonStickyGrip(clamp(n.y, 0, 1));
+    // longitudinal: throttle curve, braking, coasting and the full stop below 25 uu/s
+    const slip = Math.abs(vr0) / (Math.abs(vr0) + spd + 1e-3);
+    const longGrip = 1 - h * (1 - lerp(CAR.slideFwdGrip[0], CAR.slideFwdGrip[1], slip));
+    const thr = boosting ? 1 : c.throttle;
     let a;
     if (Math.abs(thr) > 0.02) {
-      if (vf * thr < 0 && Math.abs(vf) > 0.3) a = Math.sign(thr) * Math.min(CAR.brake, Math.abs(vf) / dt);   // braking
-      else a = thr * throttleAccel(Math.abs(vf));
-    } else a = -Math.sign(vf) * Math.min(CAR.coast, Math.abs(vf) / dt);              // coasting
+      if (vf * thr < 0 && spd > CAR.stopBelow) a = Math.sign(thr) * Math.min(CAR.brake, spd / dt);   // braking
+      else a = thr * CAR.throttle(spd);
+      a *= longGrip;
+    } else if (spd < CAR.stopBelow) a = -vf / dt;                                   // stop completely
+    else a = -Math.sign(vf) * Math.min(CAR.coast * longGrip * surfGrip, spd / dt);  // coasting
     v.addScaledVector(a * dt * gf, ft, v);
-    // tyre grip: while drifting (and just after), the slide swings toward the heading without losing
-    // speed; friction then removes the remaining sideways slip. A wavedash landing slides briefly too.
-    const exiting = !drifting && simTime - car.driftRelease < CAR.driftExitTime;
-    const sliding = simTime - car.wavedashT < 0.35;
-    const align = drifting ? CAR.driftAlign : exiting ? CAR.driftExitAlign : 0;
-    if (align > 0) alignVelocity(v, n, ft, align * dt * gf);
-    const vr = v.dot(rt), latMax = (drifting || exiting || sliding ? CAR.driftGrip : CAR.grip) * dt * gf;
+    // lateral: friction removes sideways slip; powersliding keeps only 10% of it
+    const vr = v.dot(rt), latMax = CAR.grip * (1 - (1 - CAR.slideLatGrip) * h) * surfGrip * dt * gf;
     v.addScaledVector(clamp(-vr, -latMax, latMax), rt, v);
-    const pull = Math.max(0, -n.y) * -mut.gravityY;                                     // sticky force
-    const stick = CAR.sticky + pull * ((Math.abs(c.throttle) > 0.1 || boosting) ? 1.1 : 0.35);
+    // sticky force toward the surface: a base share of gravity, plus more on walls/ceiling while driving
+    const g = Math.max(-mut.gravityY, CAR.stickyMinGravity);
+    const driving = throttling || v.length() > CAR.stickyMinSpeed;
+    const stick = g * (CAR.stickyBase + (driving ? CAR.stickyDriving * (1 - n.y) : 0));
     v.addScaledVector(-stick * dt, n, v);
     if (contacts >= 3) {                                  // keep tyres planted through fast transitions
       const vn = v.dot(n);
       if (vn > 0.25) v.addScaledVector(-(vn - 0.25) * 0.6, n, v);
     }
-    // steering + keep the chassis aligned with the surface
-    const yawTarget = -c.steer * vf * curvature(Math.abs(vf)) * (drifting ? CAR.driftYaw : 1);
+    // steering: front wheel angle from the speed table (wider while powersliding) → yaw rate = v·tan(δ)/wheelbase
+    const delta = lerp(CAR.steerAngle(spd), CAR.slideSteerAngle(spd), h) * clamp(c.steer, -1, 1);
+    const yawTarget = -vf * Math.tan(delta) / car.geo.wheelbase;
     const wn = w.dot(n);
     vUp.cross(n, tC);
     const kA = contacts >= 3 ? 0.3 : 0.12, kY = contacts >= 3 ? 0.35 : 0.15;
@@ -904,19 +1142,22 @@ function carPreStep(car, dt, c, jumpEdge) {
   // --- jump / double jump / dodge ---
   if (jumpEdge) {
     if (contacts >= 2 && !car.hasJumped && !jumpGrace) {
-      v.addScaledVector(CAR.jumpImpulse, vUp, v);          // instant 2.92 m/s along the car's up
-      car.hasJumped = true; car.onGround = false; car.wasGrounded = false;
-      car.jumpTime = simTime; car.jumpHold = CAR.jumpHoldTime; car.secondUsed = false;
+      v.addScaledVector(CAR.jumpImpulse, vUp, v);          // instant 291.67 uu/s along the car's up
+      car.hasJumped = true; car.jumping = true; car.onGround = false; car.wasGrounded = false;
+      car.jumpTime = simTime; car.jumpElapsed = 0; car.secondUsed = false;
       if (car.isPlayer) AudioSys.jump(1);
     } else if (contacts < 2) {
+      if (car.jumping) { car.jumping = false; car.jumpEnd = simTime; }
       if (car.chassisContact && contacts === 0 && !car.flip) { if (car.recoverCD <= 0) recoverCar(car); }
-      // second jump: within 1.25 s of jumping, or any time if the car left a surface without jumping
-      else if (!car.secondUsed && (!car.hasJumped || simTime - car.jumpTime <= CAR.dodgeWindow)) secondJump(car, c);
+      // second jump: within 1.25 s after the first jump ends, or any time after leaving a surface without jumping
+      else if (!car.secondUsed && (!car.hasJumped || simTime - car.jumpEnd <= CAR.dodgeWindow)) secondJump(car, c);
     }
   }
-  if (car.jumpHold > 0) {                                  // holding jump: +14.58 m/s² for up to 0.2 s
-    if (c.jump) { v.addScaledVector(CAR.jumpHoldAccel * dt, vUp, v); car.jumpHold -= dt; }
-    else car.jumpHold = 0;
+  if (car.jumping) {                                       // holding jump: +1458.33 uu/s² for 0.025–0.2 s
+    if ((c.jump || car.jumpElapsed < CAR.jumpMinHold - 1e-6) && car.jumpElapsed < CAR.jumpHoldTime - 1e-6) {
+      v.addScaledVector(CAR.jumpHoldAccel * dt, vUp, v);
+      car.jumpElapsed += dt;
+    } else { car.jumping = false; car.jumpEnd = simTime; }
   }
 
   // --- flips and air control ---
@@ -944,36 +1185,44 @@ function carPreStep(car, dt, c, jumpEdge) {
     if (wl > CAR.maxAngVel) w.scale(CAR.maxAngVel / wl, w);
   }
 
-  // --- boost: 9.917 m/s² on the ground, 10.00 m/s² in the air ---
+  // --- boost (991.67 uu/s² grounded, 1058.33 uu/s² airborne) and air throttle (66.67 uu/s²) ---
   car.boosting = false;
   if (boosting) {
     v.addScaledVector((contacts > 0 ? CAR.boostAccelGround : CAR.boostAccelAir) * dt, vFwd, v);
     car.boost = Math.max(0, car.boost - CAR.boostDrain * dt);
     car.boosting = true;
-  }
+  } else if (contacts === 0 && Math.abs(c.throttle) > 0.02) v.addScaledVector(CAR.airThrottle * c.throttle * dt, vFwd, v);
   if (mut.unlimited) car.boost = CAR.boostMax;
+  else if (mut.recharge > 0 && !car.boosting) car.boost = Math.min(CAR.boostMax, car.boost + mut.recharge * dt);
 }
 
 function secondJump(car, c) {
   const v = car.body.velocity;
   car.secondUsed = true;
-  car.jumpHold = 0;
-  const mag = Math.hypot(c.pitch, c.steer);
-  if (mag > 0.35) {                                        // directional dodge / flip
-    const fi = c.pitch / mag, si = c.steer / mag;
+  car.jumping = false;
+  const side = clamp(c.steer + c.roll, -1, 1);
+  if (Math.abs(c.pitch) + Math.abs(c.steer) + Math.abs(c.roll) >= CAR.dodgeDeadzone) {   // directional dodge / flip
+    let fi = Math.abs(c.pitch) < 0.1 ? 0 : c.pitch, si = Math.abs(side) < 0.1 ? 0 : side;
+    const mag = Math.hypot(fi, si) || 1;
+    fi /= mag; si /= mag;
     let fx = vFwd.x, fz = vFwd.z, fl = Math.hypot(fx, fz);
     if (fl < 0.2) { fx = v.x; fz = v.z; fl = Math.hypot(fx, fz); if (fl < 0.1) { fx = 0; fz = 1; fl = 1; } }
     fx /= fl; fz /= fl;
     const rx = -fz, rz = fx;                               // right = forward × up
     // a dodge just before the wheels touch down (wheels-down, not rising, landing within 0.25 s) is a wavedash
     const wavedash = vUp.y > 0.55 && v.y < 1.0 && timeToFloor(car, v.y) < 0.25;
-    // 5 m/s horizontal impulse, eased off as the car nears the 23 m/s cap
-    const hs = Math.hypot(v.x, v.z);
-    const imp = CAR.dodgeImpulse * (1 - 0.2 * clamp((hs - 18) / (CAR.maxSpeed - 18), 0, 1));
-    v.x += (fx * fi + rx * si) * imp;
-    v.z += (fz * fi + rz * si) * imp;
+    // impulse: 500 uu/s in the input direction. Front flips don't scale with speed; side flips and
+    // flips against the direction of travel (backflips) get stronger toward max speed.
+    const fwdSpeed = v.x * fx + v.z * fz, ratio = Math.min(1, Math.abs(fwdSpeed) / CAR.maxSpeed);
+    const backwards = Math.abs(fwdSpeed) < 1 ? fi < 0 : (fi >= 0) !== (fwdSpeed > 0);
+    let ix = fi * CAR.dodgeImpulse, iy = si * CAR.dodgeImpulse;
+    if (backwards) ix *= ((CAR.flipBackScale - 1) * ratio + 1) * CAR.flipBackExtra;
+    iy *= (CAR.flipSideScale - 1) * ratio + 1;
+    v.x += fx * ix + rx * iy;
+    v.z += fz * ix + rz * iy;
     const ax = new CANNON.Vec3(vLeft.x * fi + vFwd.x * si, vLeft.y * fi + vFwd.y * si, vLeft.z * fi + vFwd.z * si);
     ax.normalize();
+    car.lastDodge = { ix, iy, backwards, ratio };
     if (wavedash) {                                        // dodge into the floor: keep falling, just a small dip
       v.y = Math.min(v.y, -1.5);
       car.wdUntil = simTime + 0.45;
@@ -1016,35 +1265,70 @@ function carPostStep(car, dt) {
     if (eq.bj === b && eq.bi.isArena) { car.chassisContact = true; car.chassisN.copy(eq.ni); break; }
   }
   car.speed = Math.min(sp, CAR.maxSpeed);
-  // supersonic: switches on at 22 m/s and holds down to 21 m/s while the car keeps going straight
-  const straight = car.contacts > 0 ? Math.abs(w.dot(car.normal)) < 0.5 : w.length() < 1.0;
-  car.supersonic = car.speed >= CAR.supersonicStart || (car.supersonic && car.speed >= CAR.supersonicMaintain && straight);
+  // supersonic: on at 2200 uu/s; kept for up to 1 s while the speed stays above 2100 uu/s
+  if (car.speed >= CAR.supersonicStart) { car.supersonic = true; car.ssLowT = 0; }
+  else if (car.supersonic && car.speed >= CAR.supersonicMaintain && car.ssLowT < CAR.supersonicMaintainTime) car.ssLowT += dt;
+  else { car.supersonic = false; car.ssLowT = 0; }
+  if (car.supersonic && car.ssLowT >= CAR.supersonicMaintainTime) { car.supersonic = false; car.ssLowT = 0; }
   car.recoverCD -= dt;
+  for (const [k, t] of car.bumpCD) { if (t - dt <= 0) car.bumpCD.delete(k); else car.bumpCD.set(k, t - dt); }
   if (car.chassisContact && car.contacts === 0 && !car.flip && car.speed < 4) car.stuckT += dt; else car.stuckT = 0;
   if (car.stuckT > 0.7 && car.recoverCD <= 0) recoverCar(car);
 }
 
 /* ---------- Demolitions ---------- */
 const _df = new CANNON.Vec3();
-function checkDemos() {
+const BUMP = { cooldown: SPEC.bump.cooldown, ground: curve(SPEC.bump.ground.map(([v, a]) => [uu(v), uu(a)])),
+  air: curve(SPEC.bump.air.map(([v, a]) => [uu(v), uu(a)])), up: curve(SPEC.bump.up.map(([v, a]) => [uu(v), uu(a)])) };
+const _cp = new CANNON.Vec3(), _cl = new CANNON.Vec3(), _bd = new CANNON.Vec3(), _bu = new CANNON.Vec3();
+// The face that leads in the direction of travel: the nose, or the tail when moving in reverse.
+function leadingDir(car, out) {
+  car.body.quaternion.vmult(LOCAL_FWD, out);
+  if (car.preV.dot(out) < 0) out.negate(out);
+  return out;
+}
+// Did the contact point land on the leading bumper (within the front/back share of the hitbox)?
+function hitWithLeadingFace(car, point) {
+  const b = car.body, G = car.geo;
+  point.vsub(b.position, _cl);
+  b.quaternion.conjugate(qTmp2); qTmp2.vmult(_cl, _cl);
+  const z = _cl.z - G.off[2], reach = G.half[2] * (1 - 2 * SPEC.bump.minForward);
+  return car.preV.dot(b.quaternion.vmult(LOCAL_FWD, _bu)) >= 0 ? z > reach : z < -reach;
+}
+function carCarContacts() {
   const cs = world.contacts;
   for (let i = 0; i < cs.length; i++) {
-    const A = cs[i].bi.car, B = cs[i].bj.car;
-    if (!A || !B || A.team === B.team || A.demolished || B.demolished) continue;
-    const ab = canDemo(A, B), ba = canDemo(B, A);           // two supersonic cars meeting nose to nose both explode
-    if (ab) demolish(B, A);
-    if (ba) demolish(A, B);
-    if (ab && !ba) A.body.velocity.copy(A.preV);             // the attacker carries straight through
-    if (ba && !ab) B.body.velocity.copy(B.preV);
+    const eq = cs[i], A = eq.bi.car, B = eq.bj.car;
+    if (!A || !B || A.demolished || B.demolished) continue;
+    eq.bi.position.vadd(eq.ri, _cp);                          // contact point
+    for (const [att, vic] of [[A, B], [B, A]]) {
+      if (att.demolished || vic.demolished) continue;
+      vic.body.position.vsub(att.body.position, _bd); _bd.normalize();
+      const toward = att.preV.dot(_bd), away = vic.preV.dot(_bd);
+      if (toward <= away || !hitWithLeadingFace(att, _cp)) continue;   // only the car driving into the other
+      if (att.team !== vic.team && canDemo(att, vic)) {
+        demolish(vic, att);
+        att.body.velocity.copy(att.preV);                    // the attacker carries straight through
+        continue;
+      }
+      if (att.bumpCD.has(vic)) continue;                     // 0.25 s cooldown per pair
+      const rel = toward - away, vb = vic.body.velocity;
+      const along = (vic.contacts >= 3 ? BUMP.ground : BUMP.air)(rel), upward = BUMP.up(rel);
+      _bu.copy(att.preV); _bu.normalize();
+      if (vic.contacts >= 3) vic.body.quaternion.vmult(LOCAL_UP, _bd); else _bd.set(0, 1, 0);
+      vb.x += _bu.x * along + _bd.x * upward; vb.y += _bu.y * along + _bd.y * upward; vb.z += _bu.z * along + _bd.z * upward;
+      att.bumpCD.set(vic, BUMP.cooldown);
+      att.bumps++;
+      if (att.isPlayer || vic.isPlayer) { shake = Math.max(shake, Math.min(0.5, rel / 40)); AudioSys.hit(rel * 0.8); }
+    }
   }
 }
 function canDemo(att, vic) {
   if (!att.supersonic) return false;
-  att.body.quaternion.vmult(LOCAL_FWD, _df);
+  leadingDir(att, _df);
   const pa = att.body.position, pv = vic.body.position;
   const dx = pv.x - pa.x, dy = pv.y - pa.y, dz = pv.z - pa.z, d = Math.hypot(dx, dy, dz) || 1;
-  if ((_df.x * dx + _df.y * dy + _df.z * dz) / d < DEMO_COS) return false;   // victim outside the 45° impact cone
-  return att.preV.dot(_df) > 0;                                             // and the attacker is driving into it
+  return (_df.x * dx + _df.y * dy + _df.z * dz) / d >= DEMO_COS;   // victim inside the 45° cone ahead of the leading face
 }
 function demolish(vic, att) {
   const p = vic.body.position;
@@ -1078,7 +1362,10 @@ function respawnAfterDemo(car) {
    sphere, which skews the normal on fast, deep contacts. This uses the true closest point on the
    car's oriented box, the car's rotational inertia, friction (off-centre hits spin the ball) and
    the hit impulse on a fresh touch. Touches feed the shot / save / goal / assist stats. */
-const CB_E = 0.3, CB_MU = 0.35, BALL_INV_I = 1 / (0.4 * BALL_MASS * BALL_R * BALL_R);
+const CB_E = SPEC.carBall.restitution, CB_MU = SPEC.carBall.friction;
+const CB_MAX_REL = uu(SPEC.carBall.maxRelSpeed), CB_VERT = SPEC.carBall.verticalScale, CB_NOSE = SPEC.carBall.noseScale;
+const CB_FACTOR = curve(SPEC.carBall.extraFactor.map(([v, f]) => [uu(v), f]));
+let BALL_INV_I = 1 / (0.4 * BALL_MASS * BALL_R * BALL_R);
 const cb1 = new CANNON.Vec3(), cb2 = new CANNON.Vec3(), cb3 = new CANNON.Vec3(), cb4 = new CANNON.Vec3(), cb5 = new CANNON.Vec3(), cbq = new CANNON.Quaternion();
 const preTouchV = new CANNON.Vec3();
 const touchLog = [];
@@ -1092,7 +1379,9 @@ function carBallCollision(car) {
   const body = car.body, cp = body.position, bp = ballBody.position, q = body.quaternion;
   q.conjugate(cbq);
   const l = cbq.vmult(cb1.set(bp.x - cp.x, bp.y - cp.y, bp.z - cp.z), cb1);   // ball centre in car space
-  const hx = CAR.half[0], hy = CAR.half[1], hz = CAR.half[2];
+  const G = car.geo, off = G.off;
+  l.x -= off[0]; l.y -= off[1]; l.z -= off[2];             // …relative to the hitbox centre
+  const hx = G.half[0], hy = G.half[1], hz = G.half[2];
   let cx = clamp(l.x, -hx, hx), cy = clamp(l.y, -hy, hy), cz = clamp(l.z, -hz, hz);
   let nx = l.x - cx, ny = l.y - cy, nz = l.z - cz, dist = Math.hypot(nx, ny, nz);
   if (dist < 1e-6) {                                     // centre inside the box: exit along the shallowest axis
@@ -1104,7 +1393,7 @@ function carBallCollision(car) {
   } else { nx /= dist; ny /= dist; nz /= dist; }
   if (dist >= BALL_R) { car.ballTouching = false; return; }
   const n = q.vmult(cb2.set(nx, ny, nz), cb2);            // world normal, car → ball
-  const r = q.vmult(cb3.set(cx, cy, cz), cb3);            // contact point relative to the car centre
+  const r = q.vmult(cb3.set(cx + off[0], cy + off[1], cz + off[2]), cb3);   // contact point relative to the centre of mass
   const vc = body.velocity, wc = body.angularVelocity, vb = ballBody.velocity;
   preTouchV.copy(vb);
   const relCentre = Math.hypot(vc.x - vb.x, vc.y - vb.y, vc.z - vb.z);
@@ -1144,20 +1433,50 @@ function carBallCollision(car) {
   if (first && simTime - car.lastHitTime > 0.1) {
     car.lastHitTime = simTime;
     carAxes(car);
-    const s = Math.min(relCentre, 46);
-    let hx2 = bp.x - cp.x, hy2 = (bp.y - cp.y) * 0.35, hz2 = bp.z - cp.z;
+    // direction: from the car to the ball with the vertical part ×0.35, then the component along the
+    // car's nose ×0.65; size: relative speed (≤ 4600 uu/s) × the speed-dependent factor
+    const s = Math.min(relCentre, CB_MAX_REL);
+    let hx2 = bp.x - cp.x, hy2 = (bp.y - cp.y) * CB_VERT, hz2 = bp.z - cp.z;
+    const L0 = Math.hypot(hx2, hy2, hz2) || 1; hx2 /= L0; hy2 /= L0; hz2 /= L0;
     const d = hx2 * vFwd.x + hy2 * vFwd.y + hz2 * vFwd.z;
-    hx2 -= 0.35 * d * vFwd.x; hy2 -= 0.35 * d * vFwd.y; hz2 -= 0.35 * d * vFwd.z;
+    hx2 -= (1 - CB_NOSE) * d * vFwd.x; hy2 -= (1 - CB_NOSE) * d * vFwd.y; hz2 -= (1 - CB_NOSE) * d * vFwd.z;
     const L = Math.hypot(hx2, hy2, hz2) || 1;
-    const f = s <= 5 ? 0.65 : s <= 23 ? lerp(0.65, 0.55, (s - 5) / 18) : lerp(0.55, 0.30, (s - 23) / 23);
-    const imp = s * f * 0.85 * hs;
+    const imp = s * CB_FACTOR(s) * hs;
     vb.x += hx2 / L * imp; vb.y += hy2 / L * imp; vb.z += hz2 / L * imp;
     stats.touches++; car.touches++;
     stats.lastHit = { team: car.team, rel: +s.toFixed(2), j: +j.toFixed(1), imp: +imp.toFixed(2), after: +vb.length().toFixed(2), t: simTime };
     registerTouch(car, preTouchV, vb);
+    modeTouch(car, s);
     FX.hit(bp.x - n.x * BALL_R, bp.y - n.y * BALL_R, bp.z - n.z * BALL_R, s);
     AudioSys.hit(s);
   }
+}
+
+function carPuckContact(car) {
+  if (!ballVisible || ballBody.type !== CANNON.Body.DYNAMIC) { car.ballTouching = false; return; }
+  let touching = false;
+  const cs = world.contacts;
+  for (let i = 0; i < cs.length; i++) { const e = cs[i]; if ((e.bi === car.body && e.bj === ballBody) || (e.bj === car.body && e.bi === ballBody)) { touching = true; break; } }
+  const first = touching && !car.ballTouching;
+  car.ballTouching = touching;
+  if (!first || simTime - car.lastHitTime < 0.1) return;
+  car.lastHitTime = simTime;
+  carAxes(car);
+  const bp = ballBody.position, cp = car.body.position, vb = ballBody.velocity;
+  preTouchV.copy(ballPreV);
+  const s = Math.min(Math.hypot(car.preV.x - ballPreV.x, car.preV.y - ballPreV.y, car.preV.z - ballPreV.z), CB_MAX_REL);
+  let hx = bp.x - cp.x, hy = (bp.y - cp.y) * CB_VERT, hz = bp.z - cp.z;
+  const L0 = Math.hypot(hx, hy, hz) || 1; hx /= L0; hy /= L0; hz /= L0;
+  const d = hx * vFwd.x + hy * vFwd.y + hz * vFwd.z;
+  hx -= (1 - CB_NOSE) * d * vFwd.x; hy -= (1 - CB_NOSE) * d * vFwd.y; hz -= (1 - CB_NOSE) * d * vFwd.z;
+  const L = Math.hypot(hx, hy, hz) || 1, imp = s * CB_FACTOR(s) * mut.hitScale * (CAR.mass / (CAR.mass + BALL_MASS) * 1.4);
+  vb.x += hx / L * imp; vb.y += hy / L * imp; vb.z += hz / L * imp;
+  stats.touches++; car.touches++;
+  stats.lastHit = { team: car.team, rel: +s.toFixed(2), imp: +imp.toFixed(2), after: +vb.length().toFixed(2), t: simTime };
+  registerTouch(car, preTouchV, vb);
+  modeTouch(car, s);
+  FX.hit(bp.x, bp.y, bp.z, s);
+  AudioSys.hit(s);
 }
 
 /* ---------- Match stats: shots, saves, goals, assists ---------- */
@@ -1212,22 +1531,41 @@ function creditGoal(team) {
 const MAGNUS = 0.03;                                       // sideways in-flight curve per (rad/s · m/s)
 const ballPreV = new CANNON.Vec3(), bounceN = new CANNON.Vec3();
 let ballInContact = false;
-function ballBounce() {
+const _bs = new CANNON.Vec3(), _bt = new CANNON.Vec3(), seenN = [0, 1, 2, 3, 4, 5].map(() => new CANNON.Vec3());
+function ballBounce(dt) {
   ballInContact = false;
   if (ballBody.type !== CANNON.Body.DYNAMIC) return;
-  const cs = world.contacts, v = ballBody.velocity;
-  for (let i = 0; i < cs.length; i++) {
+  const cs = world.contacts, v = ballBody.velocity, w = ballBody.angularVelocity, m = ballBody.mass;
+  const R = BALL.shape === 'sphere' ? BALL_REST : 0, invI = ballBody.invInertia.x;
+  let nDone = 0;
+  outer: for (let i = 0; i < cs.length; i++) {
     const eq = cs[i];
-    if (eq.bi === ballBody && eq.bj.isArena) bounceN.set(-eq.ni.x, -eq.ni.y, -eq.ni.z);
-    else if (eq.bj === ballBody && eq.bi.isArena) bounceN.copy(eq.ni);
+    let other;
+    if (eq.bi === ballBody && eq.bj.isArena) { bounceN.set(-eq.ni.x, -eq.ni.y, -eq.ni.z); other = eq.bj; }
+    else if (eq.bj === ballBody && eq.bi.isArena) { bounceN.copy(eq.ni); other = eq.bi; }
     else continue;
     ballInContact = true;
+    for (let k = 0; k < nDone; k++) if (seenN[k].dot(bounceN) > 0.98) continue outer;   // same surface already handled
+    if (nDone < 6) seenN[nDone++].copy(bounceN);
     const vin = ballPreV.dot(bounceN);
-    if (vin < -0.8) {                                     // a real impact (not rolling/resting)
+    if (other === floorBody && MODE.arena === 'hex' && -vin >= uu(MODE_SPEC.hex.damageSpeed)) tileImpact(ballBody.position.x, ballBody.position.z, -vin);
+    if (vin < -0.8) {                                     // a real impact (not rolling/resting): exact restitution
       const vout = v.dot(bounceN), target = -vin * mut.restitution;
       if (vout < target) v.addScaledVector(target - vout, bounceN, v);
-      ballPreV.addScaledVector(-vin, bounceN, ballPreV);   // don't double-count this surface
     }
+    // Coulomb friction: tangential impulse ≤ μ × the normal impulse this contact delivered this step
+    const jn = m * Math.max(0, v.dot(bounceN) - vin - world.gravity.dot(bounceN) * dt);
+    ballPreV.addScaledVector(-vin, bounceN, ballPreV);     // don't double-count this surface
+    bounceN.scale(-R, _bt);                                // contact point relative to the centre
+    w.cross(_bt, _bs); _bs.vadd(v, _bs);                   // contact point velocity
+    _bs.addScaledVector(-_bs.dot(bounceN), bounceN, _bs);  // tangential slip
+    const slip = _bs.length();
+    if (slip < 1e-6 || jn <= 0) continue;
+    _bs.scale(1 / slip, _bs);
+    const jt = Math.min(BALL.friction * jn, slip / (1 / m + R * R * invI));
+    v.addScaledVector(-jt / m, _bs, v);
+    bounceN.cross(_bs, _bt);                               // Δω = R·jt·(n × t) / I
+    w.addScaledVector(R * jt * invI, _bt, w);
   }
 }
 function ballPostStep(dt) {
@@ -1241,16 +1579,13 @@ function ballPostStep(dt) {
   const sp = v.length();
   if (sp > mut.ballCap) v.scale(mut.ballCap / sp, v);
   const wl = w.length();
-  if (wl > 60) w.scale(60 / wl, w);
+  if (wl > BALL_MAX_SPIN) w.scale(BALL_MAX_SPIN / wl, w);   // 6 rad/s: faster balls skid instead of rolling
 }
 
 /* =============================================================================
    5. BOOST PADS (logic)
    ============================================================================= */
-const pads = [
-  ...PADS_BIG.map(([x, z]) => ({ x, z, big: true, r2: 2.08 * 2.08, h: 1.68, amount: 100, respawn: 10 })),
-  ...PADS_SMALL.map(([x, z]) => ({ x, z, big: false, r2: 1.44 * 1.44, h: 1.65, amount: 12, respawn: 4 })),
-].map((p) => Object.assign(p, { active: true, timer: 0, mesh: null }));
+const pads = [];                         // filled per mode by setPadsLayout()
 
 function padsStep(dt, canCollect) {
   for (const p of pads) {
@@ -1263,12 +1598,12 @@ function padsStep(dt, canCollect) {
     for (const car of cars) {
       if (!car.active || car.boost >= CAR.boostMax) continue;
       const cp = car.body.position, dx = cp.x - p.x, dz = cp.z - p.z;
-      if (dx * dx + dz * dz <= p.r2 && cp.y <= p.h && cp.y > -0.5) {
+      if (dx * dx + dz * dz <= p.r2 && Math.abs(cp.y - p.zc) <= p.hh) {   // centre of mass inside the pickup cylinder
         car.boost = Math.min(CAR.boostMax, car.boost + p.amount);
         p.active = false; p.timer = p.respawn;
         stats.pads++;
         FX.pad(p);
-        if (car.isPlayer) AudioSys.pad(p.big);
+        if (car.isPlayer) { AudioSys.pad(p.big); UI.pickup(p.amount); }
         break;
       }
     }
@@ -1307,7 +1642,7 @@ const AI = (() => {
       const own = team === 'orange' ? 1 : -1;
       for (const c of mem) {
         const p = c.body.position, dx = ball.x - p.x, dz = ball.z - p.z;
-        const goalSide = (own * HZ - p.z) * own < (own * HZ - ball.z) * own;
+        const goalSide = (own * AIM.goalZ - p.z) * own < (own * AIM.goalZ - ball.z) * own;
         carAxes(c);
         const ang = Math.abs(Math.atan2(-(dx * vLeft.x + dz * vLeft.z), dx * vFwd.x + dz * vFwd.z));
         c.roleCost = Math.hypot(dx, dz) / Math.max(10, c.speed + 6) + (goalSide ? 0 : 1.2) + ang * 0.25
@@ -1322,6 +1657,7 @@ const AI = (() => {
     const ctl = b.ctl, p = car.body.position;
     if (Math.abs(p.z) > HZ - 0.5) { tx = clamp(p.x * 0.5, -5, 5); tz = Math.sign(p.z) * (HZ - 8); }   // inside a goal: drive out
     tx = clamp(tx, -HX + 4, HX - 4); tz = clamp(tz, -HZ + 3, HZ - 3);
+    for (let k = 0; k < 12 && !insideOutline(tx, tz, 3); k++) { tx *= 0.92; tz *= 0.92; }   // stay off the walls
     const a = aim(car, tx, 0, tz);
     let steer = clamp(a.ang * 3, -1, 1), thr = 1;
     if (arrive > 0 && a.dist < arrive) thr = clamp(a.dist / arrive, 0, 1);
@@ -1384,21 +1720,26 @@ const AI = (() => {
     const dBall = Math.hypot(ball.x - p.x, ball.z - p.z);
     const tp = clamp(dBall / Math.max(8, car.speed + 6), 0, 1.2);
     const bx = clamp(ball.x + bv.x * tp, -HX + 3, HX - 3), bz = clamp(ball.z + bv.z * tp, -HZ + 3, HZ - 3);
-    const goalSide = (own * HZ - p.z) * own < (own * HZ - bz) * own - 1.5;   // between the ball and our goal?
+    const goalSide = (own * AIM.goalZ - p.z) * own < (own * AIM.goalZ - bz) * own - 1.5;   // between the ball and our goal?
     let tx, tz;
     if (!goalSide) {                                       // rotate back toward our goal, around the ball
-      tx = clamp(bx * 0.35, -6, 6); tz = own * (HZ - 5);
+      tx = clamp(bx * 0.35, -6, 6); tz = own * (AIM.goalZ - 5);
       const sx = tx - p.x, sz = tz - p.z, sl = Math.hypot(sx, sz) || 1;
       const along = ((ball.x - p.x) * sx + (ball.z - p.z) * sz) / sl;
       const across = Math.abs((ball.x - p.x) * sz - (ball.z - p.z) * sx) / sl;
       if (along > 0 && along < sl && across < 3.5) tx = ball.x > p.x ? ball.x - 8 : ball.x + 8;
       if (Math.hypot(tx - p.x, tz - p.z) < 6) { tx = bx; tz = bz; }
     } else {                                               // line up behind the ball toward the opponent goal
-      const gx = -bx, gz = -own * (HZ + 4) - bz, gl = Math.hypot(gx, gz) || 1;
+      const gx = -bx, gz = -own * AIM.attackZ - bz, gl = Math.hypot(gx, gz) || 1;
       const off = clamp(dBall * 0.35, 0.5, 4.5);
       tx = bx - gx / gl * off + b.aimNoise * 0.3; tz = bz - gz / gl * off;
     }
     driveTo(car, b, tx, tz, dt);
+    const nearRim = MODE.arena === 'court' && Math.hypot(ball.x, ball.z + own * HOOP.z) < HOOP.r + 9;
+    if (nearRim && car.contacts >= 3 && goalSide && b.reverseT <= 0) {   // rim attack: jump into the ball to pop it up over the rim
+      const ab = aim(car, ball.x, ball.y, ball.z);
+      if (ball.y < 2.2 && ab.dist < 3.4 && Math.abs(ab.ang) < 0.35 && car.speed > 4) { b.seq = { kind: 'jump', step: 0, double: true }; return; }
+    }
     if (zeroG()) {                                        // nothing comes back down: take off toward a floating ball
       if (car.contacts >= 3 && ball.y > 2.2 && dBall < 16 && car.boost > 15 && b.reverseT <= 0) b.seq = { kind: 'jump', step: 0, double: false };
     } else if (car.contacts >= 3 && goalSide && b.reverseT <= 0) {
@@ -1409,7 +1750,7 @@ const AI = (() => {
   }
   function support(car, b, dt) {                           // second man: hang back between the ball and our goal
     const p = car.body.position, ball = ballBody.position, own = ownSign(car);
-    const goalSide = (own * HZ - p.z) * own < (own * HZ - ball.z) * own - 1;
+    const goalSide = (own * AIM.goalZ - p.z) * own < (own * AIM.goalZ - ball.z) * own - 1;
     if (Math.hypot(ball.x - p.x, ball.z - p.z) < 7 && goalSide) return attack(car, b, dt);
     let tx = ball.x * 0.45, tz = clamp(ball.z + own * 16, -HZ + 8, HZ - 8);
     if (car.boost < 35) { const pad = nearestPad(car, own, false); if (pad) { tx = pad.x; tz = pad.z; } }
@@ -1418,10 +1759,10 @@ const AI = (() => {
   }
   function defend(car, b, dt) {                            // last man: guard the goal, clear threats
     const p = car.body.position, ball = ballBody.position, bv = ballBody.velocity, own = ownSign(car);
-    const ballGoalDist = Math.hypot(ball.x, ball.z - own * HZ);
-    const goalSide = (own * HZ - p.z) * own < (own * HZ - ball.z) * own - 1;
+    const ballGoalDist = Math.hypot(ball.x, ball.z - own * AIM.goalZ);
+    const goalSide = (own * AIM.goalZ - p.z) * own < (own * AIM.goalZ - ball.z) * own - 1;
     if (goalSide && (ballGoalDist < 14 || (ballGoalDist < 25 && bv.z * own > 2))) return attack(car, b, dt);
-    const a = driveTo(car, b, clamp(ball.x * 0.25, -4, 4), own * (HZ - 3.5), dt, { arrive: 5 });
+    const a = driveTo(car, b, clamp(ball.x * 0.25, -4, 4), own * AIM.defendZ, dt, { arrive: 5 });
     if (a.dist < 2.5) faceBall(car, b);
   }
   function think(car, dt) {
@@ -1455,7 +1796,7 @@ const AI = (() => {
         if (pad) { const a = driveTo(car, b, pad.x, pad.z, dt, { boostOK: false }); if (a.dist < 2.2) b.mode = 'play'; return ctl; }
         b.mode = 'play';
       } else {                                             // back to goal
-        const a = driveTo(car, b, 0, own * (HZ - 4), dt, { arrive: 5 });
+        const a = driveTo(car, b, 0, own * AIM.defendZ, dt, { arrive: 5 });
         if (a.dist < 3) faceBall(car, b);
         return ctl;
       }
@@ -1510,6 +1851,19 @@ function botStyle(team, i) {
     boost: new THREE.Color(team === 'blue' ? 0x4fb2ff : 0xff7a1a), team };
 }
 function destroyCar(c) { removeCarFromWorld(c); detachCarVisuals(c); }
+const playerHitboxKey = () => (settings.hitbox === 'auto' ? VEHICLES[settings.vehicle].hitbox : settings.hitbox);
+function applyPlayerVehicle() {                            // fit the chosen body + hitbox to the player's car
+  const key = playerHitboxKey();
+  if (player.vehicle === settings.vehicle && player.geo.key === key) return false;
+  player.vehicle = settings.vehicle;
+  const inWorld = player.inWorld;
+  if (inWorld) world.removeBody(player.body);
+  setCarHitbox(player, key);
+  if (inWorld) world.addBody(player.body);
+  if (player.vis) { detachCarVisuals(player); attachCarVisuals(player); }
+  return true;
+}
+const BOT_VEHICLES = Object.keys(VEHICLES);
 function resetCarStats(c) {
   c.stats = { goals: 0, assists: 0, saves: 0, shots: 0, demos: 0 };
   c.touches = 0; c.flipResets = 0; c.wavedashes = 0; c.demolished = false; c.respawnT = 0;
@@ -1517,10 +1871,11 @@ function resetCarStats(c) {
 function buildRoster() {
   for (const c of cars) if (!c.isPlayer) destroyCar(c);
   cars.length = 0;
+  applyPlayerVehicle();
   cars.push(player);
   const n = settings.teamSize;                             // 0 = solo free play
-  for (let i = 1; i < n; i++) cars.push(createCar('blue', { name: `Blue Bot ${i + 1}`, style: botStyle('blue', i) }));
-  for (let i = 0; i < n; i++) cars.push(createCar('orange', { name: `Orange Bot ${i + 1}`, style: botStyle('orange', i) }));
+  for (let i = 1; i < n; i++) cars.push(createCar('blue', { name: `Blue Bot ${i + 1}`, style: botStyle('blue', i), vehicle: BOT_VEHICLES[(i * 2) % 6] }));
+  for (let i = 0; i < n; i++) cars.push(createCar('orange', { name: `Orange Bot ${i + 1}`, style: botStyle('orange', i), vehicle: BOT_VEHICLES[(i * 2 + 1) % 6] }));
   for (const c of cars) { if (!c.vis) attachCarVisuals(c); addCarToWorld(c); resetCarStats(c); }
   restylePlayer();
   Replay.init(cars.length);
@@ -1528,14 +1883,15 @@ function buildRoster() {
 
 function spawnCarAt(car, x, z, yaw) {
   const b = car.body;
-  b.position.set(x, mut.gravityY > -1 ? 0.34 : SPAWN_Y, z); // zero-G: start on the wheels (nothing would pull the car down)
+  b.position.set(x, mut.gravityY > -1 ? CAR.restH + 0.005 : SPAWN_Y, z);   // zero-G: start on the wheels (nothing would pull the car down)
   b.quaternion.setFromAxisAngle(WORLD_UP, yaw);            // yaw 0 = facing +Z
   b.velocity.setZero(); b.angularVelocity.setZero();
   b.force.setZero(); b.torque.setZero();
-  Object.assign(car, { boost: CAR.boostStart, flip: null, hasJumped: false, secondUsed: false, jumpHold: 0, jumpTime: -10,
-    leftGroundTime: -10, onGround: true, wasGrounded: false, stuckT: 0, recoverCD: 0, drifting: false, driftRelease: -10,
-    supersonic: false, ballTouching: false, speed: 0, fwdSpeed: 0, wavedashT: -10, contacts: 0 });
-  for (const wh of car.wheels) { wh.visDist = CAR.restLen; wh.contact = false; }
+  Object.assign(car, { boost: CAR.boostStart, flip: null, hasJumped: false, secondUsed: false, jumping: false, jumpTime: -10, jumpEnd: -10,
+    leftGroundTime: -10, onGround: true, wasGrounded: false, stuckT: 0, recoverCD: 0, slide: 0, drifting: false, boostStartT: -10,
+    supersonic: false, ssLowT: 0, ballTouching: false, speed: 0, fwdSpeed: 0, wavedashT: -10, wdUntil: 0, contacts: 0 });
+  car.bumpCD.clear();
+  for (const wh of car.wheels) { wh.visDist = wh.reach; wh.contact = false; }
   snapCar(car);
 }
 function spawnForFormation(car, f) {                      // Team B is the point mirror of Team A
@@ -1544,9 +1900,10 @@ function spawnForFormation(car, f) {                      // Team B is the point
 }
 function placeBall(frozen) {
   ballBody.type = frozen ? CANNON.Body.KINEMATIC : CANNON.Body.DYNAMIC;
-  ballBody.collisionFilterMask = G_ARENA;
-  // with zero gravity the kickoff ball would hang above the cars' roofs, so it starts just off the floor
-  ballBody.position.set(0, mut.gravityY > -1 ? BALL_R + 0.05 : 1.5, 0);
+  ballBody.collisionFilterMask = ballMask();
+  // the ball drops from 150 uu; pucks and pop-up balls start on the floor (zero gravity: just above it)
+  const onFloor = BALL.shape === 'puck' || MODE.launch || mut.gravityY > -1;
+  ballBody.position.set(0, onFloor ? BALL_REST + 0.03 : 1.5, 0);
   ballBody.quaternion.set(0, 0, 0, 1);
   ballBody.velocity.setZero(); ballBody.angularVelocity.setZero();
   ballVisible = true;
@@ -1568,6 +1925,7 @@ function kickoff() {
     spawnForFormation(c, c.slot);
   });
   AI.assignKickoff(blues); AI.assignKickoff(oranges);
+  modeKickoff();
   placeBall(true);
   touchLog.length = 0;
   Replay.clear();
@@ -1577,13 +1935,15 @@ function kickoff() {
 }
 function startMatch() {
   saveSettings();
+  loadMode(settings.mode);
   applyMutators();
   buildRoster();
   score.blue = score.orange = 0;
   Object.assign(stats, { touches: 0, pads: 0, demos: 0, lastHit: null }); stats.goals.length = 0;
   for (const p of pads) { p.active = true; p.timer = 0; }
   paused = false;
-  UI.score(); UI.clearChat(); UI.overlay(null); UI.replay(false); UI.modeLine();
+  resetClock();
+  UI.score(); UI.clearChat(); UI.overlay(null); UI.replay(false); UI.modeLine(); UI.endScreen(false);
   camState.snap = true;
   kickoff();
 }
@@ -1594,15 +1954,50 @@ function openMenu() {
   player.demolished = false;
   addCarToWorld(player);
   restylePlayer();
-  applyMutators(DEFAULT_SETTINGS);                         // the showroom uses normal physics
+  poseShowroom();
+  touchLog.length = 0;
+  UI.replay(false); UI.demolished(false); UI.scoreboard(false); UI.clearChat(); UI.endScreen(false);
+  UI.overlay('menu');
+  AudioSys.silence();
+}
+function poseShowroom() {
+  loadMode(settings.mode);                                 // the showroom sits in the chosen mode's arena
+  applyPlayerVehicle();
+  applyMutators(DEFAULT_SETTINGS);                         // …with normal physics
   placeBall(true);
   ballVisible = false;
-  spawnCarAt(player, -5, -5, Math.PI * 0.62);             // showroom pose, clear of the boost pads
+  spawnCarAt(player, -5, -5, Math.PI * 0.62);              // showroom pose, clear of the boost pads
   for (let i = 0; i < 90; i++) { savePrev(); fixedStep(DT, NO_INPUT); }   // settle onto the wheels
   savePrev();
-  touchLog.length = 0;
-  UI.replay(false); UI.demolished(false); UI.scoreboard(false); UI.clearChat();
-  UI.overlay('menu');
+}
+/* ---------- Match clock: counts down during play; at 0:00 the ball must touch the ground;
+   a tie goes to overtime where the next goal wins ---------- */
+let matchTime = 300, overtime = false, buzzer = false, otTime = 0;
+function resetClock() { matchTime = settings.matchLength; overtime = false; buzzer = false; otTime = 0; }
+const ballOnGround = () => ballBody.position.y < BALL_REST + 0.08 && Math.abs(ballBody.velocity.y) < 2;
+function clockStep(dt) {
+  if (gameState !== 'play') return;
+  if (overtime) { otTime += dt; return; }
+  if (settings.matchLength > 0 && !buzzer) {
+    matchTime -= dt;
+    if (matchTime <= 0) { matchTime = 0; buzzer = true; if (!ballOnGround()) UI.toast('0:00 — play on until the ball touches the ground'); }
+  }
+  if (buzzer && ballOnGround()) resolveClock();
+}
+function resolveClock() {
+  buzzer = false;
+  if (score.blue === score.orange) { overtime = true; otTime = 0; UI.toast('OVERTIME — next goal wins'); kickoff(); }
+  else endMatch();
+}
+function afterGoal() {
+  if (overtime) return endMatch();
+  if (buzzer || (settings.matchLength > 0 && matchTime <= 0)) return resolveClock();
+  kickoff();
+}
+function endMatch() {
+  gameState = 'ended'; timeScale = 1;
+  UI.replay(false); UI.demolished(false);
+  UI.endScreen(true);
   AudioSys.silence();
 }
 function goalScored(team) {
@@ -1629,16 +2024,14 @@ function stateStep() {
       gameState = 'play'; stateT = 0;
       UI.count('GO!'); AudioSys.beep(true);
       ballBody.type = CANNON.Body.DYNAMIC;
+      modeRelease();
     }
   } else if (gameState === 'play') {
-    const p = ballBody.position;
-    if (Math.abs(p.x) < GOAL_HW && p.y < GOAL_H) {          // ball fully over the goal line
-      if (p.z > HZ + BALL_R) goalScored('blue');
-      else if (p.z < -(HZ + BALL_R)) goalScored('orange');
-    }
+    const scorer = modeGoalCheck();
+    if (scorer) goalScored(scorer);
   } else if (gameState === 'goal') {
     timeScale = stateT < 0.35 ? 0.3 : 1;                     // brief slow motion
-    if (stateT >= GOAL_CELEBRATION) { timeScale = 1; if (!startReplay()) kickoff(); }
+    if (stateT >= GOAL_CELEBRATION) { timeScale = 1; if (!startReplay()) afterGoal(); }
   }
 }
 
@@ -1652,20 +2045,22 @@ function fixedStep(dt, ctl) {
     if (!car.active) continue;
     if (car.isPlayer) carPreStep(car, dt, active ? ctl : NO_INPUT, jumpEdge);
     else {
-      const bc = active ? AI.think(car, dt) : NO_INPUT;
+      const bc = active && !car.aiOff ? AI.think(car, dt) : NO_INPUT;   // aiOff: test hook
       carPreStep(car, dt, bc, active && bc.jumpEdge);
     }
     car.preV.copy(car.body.velocity);
   }
+  modeStep(dt);
   ballPreV.copy(ballBody.velocity);
   world.step(dt);
-  ballBounce();
-  checkDemos();
-  for (const car of cars) if (car.active) carBallCollision(car);
+  ballBounce(dt);
+  carCarContacts();
+  for (const car of cars) if (car.active) (BALL.shape === 'sphere' ? carBallCollision(car) : carPuckContact(car));
   for (const car of cars) if (car.active) carPostStep(car, dt);
   for (const car of cars) if (car.demolished && (car.respawnT -= dt) <= 0) respawnAfterDemo(car);
   ballPostStep(dt);
   padsStep(dt, active);
+  clockStep(dt);
   if (gameState === 'play' && (++recordTick & 1) === 0) Replay.record(simTime);
   stateStep();
 }
@@ -1739,8 +2134,338 @@ function tickReplay(dt) {
     if (replayState.hold > 1.0) endReplay();
   }
 }
-function endReplay() { UI.replay(false); kickoff(); }
+function endReplay() { UI.replay(false); afterGoal(); }
 function skipReplay() { if (gameState === 'replay') endReplay(); }
+
+/* =============================================================================
+   7b. GAME MODES — every mode shares the vehicle/ball simulation and swaps the
+       arena, the ball, the boost pads and the scoring rule.
+   ============================================================================= */
+const MODE_SPEC = {
+  balls: {
+    ball: { shape: 'sphere', radius: 91.25, rest: 92.75, mass: 30, maxSpeed: 6000, maxSpin: 6, restitution: 0.6, friction: 0.35, drag: 0.03 },
+    drop: { shape: 'sphere', radius: 100.26, rest: 101.76, mass: 30, maxSpeed: 6000, maxSpin: 6, restitution: 0.6, friction: 0.35, drag: 0.03 },   // rest: estimate
+    puck: { shape: 'puck', radius: 114.25, height: 62.5, mass: 50, maxSpeed: 6000, maxSpin: 6, restitution: 0.3, friction: 0.1, drag: 0.03,
+      carFriction: 0.5 },                                   // estimate: tyre-to-puck contact friction
+  },
+  court: {
+    halfWidth: 2966.67, halfLength: 3581, ceiling: 1820, rampRadius: 256,
+    cornerRounding: 800,                                     // estimate
+    rimHeight: 365, scoreHeight: 270,
+    rimRadius: 440, rimTube: 18, rimFromBackWall: 530,       // estimates: hoop opening, and rim centre to back wall
+    launch: { delay: 0.265, speed: 1000 },
+    kickoff: [[0, -2304, 0], [256, -2048, 0], [-256, -2048, 0], [1536, -1536, -45], [-1536, -1536, 45]],   // estimates
+    respawn: [[2000, -2700], [-2000, -2700]],                // estimates
+    padsLarge: [[2400, 0], [2150, 2650]], padsSmall: [[0, 1100], [1150, 1100], [1700, 0], [0, 2250], [1350, 2400]],   // estimates
+  },
+  hex: {
+    ceiling: 2024, tilesPerSide: 70, tileRadius: 320, cornerRounding: 500, rampRadius: 256,   // tileRadius: estimate
+    launch: { delay: 0.265, speed: 985 },
+    damageSpeed: 250,                                         // the ball must land at least this fast (uu/s) to damage tiles
+    chargeLevels: [2500, 11000],                              // estimates: accumulated hit speed (uu/s) for charged / super charged
+    boostRecharge: 16,                                        // estimate: boost per second (no pads in this arena)
+    kickoff: [[0, -3200, 0], [256, -2800, 0], [-256, -2800, 0], [1800, -2200, -45], [-1800, -2200, 45]],   // estimates
+    respawn: [[1500, -3300], [-1500, -3300]],                // estimates
+  },
+  seeker: { startSpeed: 2900, speedPerTouch: 85, maxSpeed: 4600, targetHeight: 320,
+    turnRate: 1.6, speedAccel: 2500 },                        // estimates: rad/s and uu/s² the homing uses to steer
+};
+
+const MODES = {
+  classic: { name: 'Classic', arena: 'main', ball: 'ball', pads: 'main', desc: 'Drive the ball into the opposing net.' },
+  icepuck: { name: 'Ice Puck', arena: 'main', ball: 'puck', pads: 'main', desc: 'A heavy, slippery puck on the main arena.' },
+  seeker: { name: 'Seeker', arena: 'main', ball: 'ball', pads: 'main', seeker: true, unlimitedBoost: true,
+    desc: 'After a touch the ball homes in on the other team\'s goal — faster with every touch. Unlimited boost.' },
+  rimshot: { name: 'Rimshot', arena: 'court', ball: 'ball', pads: 'court', launch: MODE_SPEC.court.launch,
+    desc: 'Drop the ball through the opposing rim. The ball pops up at kickoff.' },
+  shatter: { name: 'Shatterfloor', arena: 'hex', ball: 'drop', pads: null, launch: MODE_SPEC.hex.launch, recharge: MODE_SPEC.hex.boostRecharge,
+    desc: 'Land hard shots on the other half to crack and open its tiles, then drop the ball through a hole. Boost recharges.' },
+};
+let MODE = MODES.classic, modeKey = 'classic';
+
+/* ---------- Court arena (Rimshot): rectangle with rounded corners and a rim + basket at each end ---------- */
+const HOOP = (() => {
+  const c = MODE_SPEC.court, r = uu(c.rimRadius);
+  return { r, tube: uu(c.rimTube), y: uu(c.rimHeight), scoreY: uu(c.scoreHeight), z: uu(c.halfLength) - uu(c.rimFromBackWall) };
+})();
+ARENAS.court = {
+  id: 'court', name: 'Court', markings: 'court',
+  halfX: uu(MODE_SPEC.court.halfWidth), halfZ: uu(MODE_SPEC.court.halfLength),
+  outline: (() => { const hx = uu(MODE_SPEC.court.halfWidth), hz = uu(MODE_SPEC.court.halfLength); return [[hx, -hz], [hx, hz], [-hx, hz], [-hx, -hz]]; })(),
+  ceil: uu(MODE_SPEC.court.ceiling), rampR: uu(MODE_SPEC.court.rampRadius), cornerR: uu(MODE_SPEC.court.cornerRounding),
+  goals: null, kickoff: MODE_SPEC.court.kickoff, respawn: MODE_SPEC.court.respawn,
+  buildExtras: buildHoopPhysics, buildVisualExtras: buildHoopVisuals,
+};
+function buildHoopPhysics() {
+  for (const sz of [-1, 1]) {
+    const cz = sz * HOOP.z;
+    const rim = newArenaBody(); rim.isRim = true;            // rim: a ring of spheres on top of the basket
+    const nR = 64;
+    for (let i = 0; i < nR; i++) { const a = i / nR * Math.PI * 2; rim.addShape(new CANNON.Sphere(HOOP.tube), new CANNON.Vec3(Math.cos(a) * HOOP.r, HOOP.y, cz + Math.sin(a) * HOOP.r)); }
+    const net = newArenaBody(); net.isNet = true;            // basket wall: thin panels from the floor up to the rim
+    const nN = 32, w = HOOP.r * Math.tan(Math.PI / nN) * 1.02;
+    for (let i = 0; i < nN; i++) {
+      const a = (i + 0.5) / nN * Math.PI * 2;
+      const q = new CANNON.Quaternion(); q.setFromAxisAngle(new CANNON.Vec3(0, 1, 0), -a);
+      net.addShape(new CANNON.Box(new CANNON.Vec3(0.04, HOOP.y / 2, w)), new CANNON.Vec3(Math.cos(a) * HOOP.r, HOOP.y / 2, cz + Math.sin(a) * HOOP.r), q);
+    }
+  }
+}
+function buildHoopVisuals(group) {
+  for (const sz of [-1, 1]) {
+    const team = sz > 0 ? 1 : 0, c = TEAM_COL[team], cz = sz * HOOP.z;
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(HOOP.r, HOOP.tube, 12, 72).rotateX(Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 2.2, roughness: 0.3 }));
+    rim.position.set(0, HOOP.y, cz); group.add(rim);
+    const netMat = new THREE.MeshStandardMaterial({ color: c.clone().multiplyScalar(0.35), emissive: c, emissiveIntensity: 0.5, alphaMap: TEX.grid,
+      transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
+    TEX.grid.repeat.set(4, 2);
+    const net = new THREE.Mesh(new THREE.CylinderGeometry(HOOP.r, HOOP.r, HOOP.y, 48, 1, true), netMat);
+    net.position.set(0, HOOP.y / 2, cz); group.add(net);
+    const inside = new THREE.Mesh(new THREE.CircleGeometry(HOOP.r, 48).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({ color: c.clone().multiplyScalar(0.6), transparent: true, opacity: 0.35, depthWrite: false }));
+    inside.position.set(0, 0.01, cz); group.add(inside);
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(HOOP.r * 2.6, 4.2),
+      new THREE.MeshStandardMaterial({ color: 0x0c1220, emissive: c, emissiveIntensity: 0.35, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+    board.position.set(0, HOOP.y + 1.8, sz * (HZ - 0.05)); board.rotation.y = sz > 0 ? Math.PI : 0; group.add(board);
+  }
+}
+
+/* ---------- Hex arena (Shatterfloor): hexagonal floor, 70 hexagonal tiles per half ---------- */
+const TILE = (() => {
+  const h = MODE_SPEC.hex, s = uu(h.tileRadius), rows = 7, gap = 0.1;
+  const c0 = s + gap, list = [];
+  for (const team of ['blue', 'orange']) {
+    const sz = team === 'blue' ? -1 : 1;
+    for (let k = 0; k < rows; k++) {
+      const n = 13 - k, z = sz * (c0 + 1.5 * s * k);
+      for (let j = 0; j < n; j++) list.push({ x: (j - (n - 1) / 2) * Math.sqrt(3) * s, z, team, state: 0, flash: 0, press: 0 });
+    }
+  }
+  return { s, list, spacing: Math.sqrt(3) * s, rows };
+})();
+const tiles = TILE.list;
+ARENAS.hex = (() => {
+  const h = MODE_SPEC.hex, s = TILE.s, ramp = uu(h.rampRadius), margin = ramp + 0.45;
+  const zBack = TILE.s + 0.1 + 1.5 * s * (TILE.rows - 1) + s + margin;
+  let xv = 0;
+  for (const t of tiles) {                                   // every tile corner clear of the curved ramps
+    const xo = Math.abs(t.x) + Math.sqrt(3) / 2 * s, zo = Math.abs(t.z) + s / 2;
+    xv = Math.max(xv, xo + zo / Math.sqrt(3) + margin / Math.cos(Math.PI / 6));
+  }
+  const xb = xv - zBack / Math.sqrt(3);
+  return { id: 'hex', name: 'Hex Core', markings: 'hex', halfX: xv, halfZ: zBack,
+    outline: [[xv, 0], [xb, zBack], [-xb, zBack], [-xv, 0], [-xb, -zBack], [xb, -zBack]],
+    ceil: uu(h.ceiling), rampR: ramp, cornerR: uu(h.cornerRounding), goals: null, kickoff: h.kickoff, respawn: h.respawn,
+    buildVisualExtras: buildTileVisuals };
+})();
+ARENAS.main.kickoff = SPEC.kickoff.map((k) => [k.x, k.y, k.yaw]);
+ARENAS.main.respawn = SPEC.demo.respawnXY;
+
+// tile whose hexagon contains (x, z), or null
+function tileAt(x, z) {
+  const s = TILE.s;
+  let best = null, bd = Infinity;
+  for (const t of tiles) { const d = (t.x - x) ** 2 + (t.z - z) ** 2; if (d < bd) { bd = d; best = t; } }
+  if (!best) return null;
+  const dx = Math.abs(x - best.x), dz = Math.abs(z - best.z);
+  return dx <= Math.sqrt(3) / 2 * s && dz <= s - dx / Math.sqrt(3) ? best : null;
+}
+const dropBall = { charge: 0, level: 0, lastTeam: null };
+function dropChargeLevel() { const L = MODE_SPEC.hex.chargeLevels.map(uu); return dropBall.charge >= L[1] ? 2 : dropBall.charge >= L[0] ? 1 : 0; }
+function resetTiles() { for (const t of tiles) { t.state = 0; t.flash = 0; t.press = 0; } dropBall.charge = 0; dropBall.level = 0; dropBall.lastTeam = null; tileVisDirty = true; }
+// The ball landed hard: damage the hit tile (and rings around it when charged) on the side opposite the last toucher
+function tileImpact(x, z, speed) {
+  const hit = tileAt(x, z);
+  if (!hit || !dropBall.lastTeam || hit.team === dropBall.lastTeam) return;
+  const level = dropBall.level, R = level * TILE.spacing + 0.1;
+  for (const t of tiles) {
+    if (t.team !== hit.team || Math.hypot(t.x - hit.x, t.z - hit.z) > R || t.state >= 2) continue;
+    t.state++; t.flash = 1; t.press = 1;
+  }
+  dropBall.charge = 0; dropBall.level = 0;
+  tileVisDirty = true;
+  FX.tiles(x, z, level, hit.team);
+  AudioSys.hit(speed * 2.5);
+}
+// Over an open tile the ball loses its floor contact and drops through
+function updateBallFloor() {
+  const p = ballBody.position, t = tileAt(p.x, p.z);
+  const open = t && t.state >= 2 && Math.abs(p.x - t.x) < TILE.s * 0.8 && Math.abs(p.z - t.z) < TILE.s * 0.8;
+  ballBody.collisionFilterMask = open || p.y < BALL_REST - 0.2 ? (ballMask() & ~G_FLOOR) : ballMask();
+}
+let tileMesh = null, holeMesh = null, tileVisDirty = true;
+const TILE_COL = { blue: [new THREE.Color(0x0c2a5c), new THREE.Color(0x3d8bff)], orange: [new THREE.Color(0x5a2608), new THREE.Color(0xff8a2a)] };
+function buildTileVisuals(group) {
+  const s = TILE.s;
+  const geo = new THREE.CylinderGeometry(s * 0.95, s * 0.95, 0.08, 6);   // a vertex points along ±Z (pointy-top)
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0.15, envMapIntensity: 0.4 });
+  tileMesh = new THREE.InstancedMesh(geo, mat, tiles.length);
+  tileMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  tileMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(tiles.length * 3), 3);
+  group.add(tileMesh);
+  const hgeo = new THREE.CylinderGeometry(s * 0.97, s * 0.97, 0.02, 6);
+  holeMesh = new THREE.InstancedMesh(hgeo, new THREE.MeshBasicMaterial({ color: 0x000000 }), tiles.length);
+  group.add(holeMesh);
+  tileVisDirty = true;
+  updateTileVisuals(0);
+}
+const _tm = new THREE.Matrix4(), _tc = new THREE.Color(), _tz = new THREE.Matrix4().makeScale(0, 0, 0);
+function updateTileVisuals(dt) {
+  if (!tileMesh || ARENA.id !== 'hex') return;
+  let anim = false;
+  tiles.forEach((t, i) => {
+    if (t.flash > 0 || t.press > 0) { t.flash = Math.max(0, t.flash - dt * 1.8); t.press = Math.max(0, t.press - dt * 3); anim = true; }
+    if (!tileVisDirty && !anim) return;
+    if (t.state >= 2) { tileMesh.setMatrixAt(i, _tz); _tm.makeTranslation(t.x, 0.012, t.z); holeMesh.setMatrixAt(i, _tm); }
+    else {
+      _tm.makeTranslation(t.x, 0.04 - t.press * 0.06, t.z); tileMesh.setMatrixAt(i, _tm); holeMesh.setMatrixAt(i, _tz);
+      const [a, b] = TILE_COL[t.team];
+      _tc.copy(a).lerp(b, t.state === 1 ? 0.55 : 0.12).lerp(WHITE, t.flash * 0.7);
+      if (t.state === 1) _tc.multiplyScalar(1.4);
+      tileMesh.setColorAt(i, _tc);
+    }
+  });
+  if (tileVisDirty || anim) { tileMesh.instanceMatrix.needsUpdate = true; tileMesh.instanceColor.needsUpdate = true; holeMesh.instanceMatrix.needsUpdate = true; }
+  tileVisDirty = false;
+}
+
+/* ---------- Ball / puck switching ---------- */
+const ballMask = () => (BALL.shape === 'puck' ? BALL_MASK | G_CAR : BALL_MASK);
+const carMask = () => G_ARENA | G_FLOOR | G_CAR | (BALL.shape === 'puck' ? G_BALL : 0);
+const cmCarBall = new CANNON.ContactMaterial(matCar, matBall, { friction: 0.5, restitution: 0.3 });
+world.addContactMaterial(cmCarBall);
+function setBall(key) {
+  const d = MODE_SPEC.balls[key] || MODE_SPEC.balls.ball;
+  BALL = { key, shape: d.shape, friction: d.friction, goalLine: null };
+  BALL_R = uu(d.radius); BALL_MASS = d.mass; BALL_MAX_SPEED = uu(d.maxSpeed); BALL_RESTITUTION = d.restitution; BALL_MAX_SPIN = d.maxSpin;
+  BALL_REST = d.shape === 'puck' ? uu(d.height) / 2 : uu(d.rest);
+  while (ballBody.shapes.length) ballBody.removeShape(ballBody.shapes[0]);
+  if (d.shape === 'puck') {
+    ballBody.addShape(new CANNON.Cylinder(BALL_R, BALL_R, uu(d.height), 24));
+    BALL.goalLine = uu(SPEC.arena.halfLength) + BALL_R;    // the whole puck over the line
+    cmCarBall.friction = d.carFriction; cmCarBall.restitution = d.restitution;
+  } else ballBody.addShape(new CANNON.Sphere(BALL_REST));
+  ballBody.mass = d.mass; ballBody.updateMassProperties();
+  ballBody.linearDamping = d.drag;
+  BALL_INV_I = 1 / (0.4 * BALL_MASS * BALL_R * BALL_R);
+  ballBody.collisionFilterMask = ballMask();
+  for (const c of cars) c.body.collisionFilterMask = carMask();
+  if (typeof rebuildBallMesh === 'function') rebuildBallMesh();
+}
+
+/* ---------- Boost pad layouts ---------- */
+function setPadsLayout(layout) {
+  for (const p of pads) if (p.mesh) { p.mesh.grp.remove(p.mesh.ring); scene.remove(p.mesh.grp); disposeObject(p.mesh.grp); }
+  pads.length = 0;
+  let big = [], small = [];
+  if (layout === 'main') { big = PADS_BIG; small = PADS_SMALL; }
+  else if (layout === 'court') { const c = MODE_SPEC.court; big = mirrored(c.padsLarge.map(([x, y]) => [uu(x), uu(y)])); small = mirrored(c.padsSmall.map(([x, y]) => [uu(x), uu(y)])); }
+  const S = SPEC.boostPads;
+  for (const [x, z] of big) pads.push({ x, z, big: true, r2: uu(S.large.radius) ** 2, zc: uu(S.large.z), hh: uu(S.large.height - S.large.z), amount: S.large.amount, respawn: S.large.respawn });
+  for (const [x, z] of small) pads.push({ x, z, big: false, r2: uu(S.small.radius) ** 2, zc: uu(S.small.z), hh: uu(S.small.height - S.small.z), amount: S.small.amount, respawn: S.small.respawn });
+  for (const p of pads) Object.assign(p, { active: true, timer: 0, mesh: null });
+  buildPadVisuals();
+}
+
+/* ---------- Bot targets per mode ---------- */
+const AIM = { goalZ: 0, attackZ: 0, defendZ: 0 };
+function setAim() {
+  if (MODE.arena === 'court') { AIM.goalZ = HOOP.z; AIM.attackZ = HOOP.z; AIM.defendZ = HOOP.z - HOOP.r - 2.5; }
+  else if (MODE.arena === 'hex') { AIM.goalZ = HZ * 0.55; AIM.attackZ = HZ * 0.6; AIM.defendZ = HZ * 0.45; }
+  else { AIM.goalZ = HZ; AIM.attackZ = HZ + 4; AIM.defendZ = HZ - 3.5; }
+}
+
+/* ---------- Loading a mode ---------- */
+let arenaGroup = null;
+function loadMode(key) {
+  const m = MODES[key] || MODES.classic;
+  const arenaChanged = !arenaGroup || ARENA.id !== m.arena;
+  const padsChanged = !MODE || MODE.pads !== m.pads || !pads.length !== !m.pads;
+  MODE = m; modeKey = MODES[key] ? key : 'classic';
+  if (arenaChanged) {
+    setArenaGeometry(ARENAS[m.arena]);
+    buildArenaPhysics();
+  }
+  if (arenaChanged || padsChanged) setPadsLayout(m.pads);
+  if (arenaChanged) {
+    if (arenaGroup) { scene.remove(arenaGroup); disposeObject(arenaGroup); }
+    tileMesh = holeMesh = null;
+    if (TEX.field) TEX.field.dispose();
+    TEX.field = makeFieldTexture();
+    arenaGroup = buildArenaVisuals();
+    lightBlue.position.set(0, Math.min(13, CEIL - 3), -HZ * 0.86); lightOrange.position.set(0, Math.min(13, CEIL - 3), HZ * 0.86);
+  }
+  FORMATIONS.length = 0;
+  for (const [x, y, yaw] of ARENA.kickoff) FORMATIONS.push({ name: kickoffName(x, yaw), a: [uu(x), uu(y)], yaw: THREE.MathUtils.degToRad(yaw) });
+  DEMO_SPAWNS.blue = ARENA.respawn.map(([x, y]) => [uu(x), uu(y)]);
+  DEMO_SPAWNS.orange = ARENA.respawn.map(([x, y]) => [-uu(x), -uu(y)]);
+  setBall(m.ball);
+  setAim();
+  resetTiles();
+}
+const kickoffName = (x, yaw) => (yaw ? (x > 0 ? 'DIAGONAL LEFT' : 'DIAGONAL RIGHT') : x === 0 ? 'CENTER' : x > 0 ? 'OFF-CENTER LEFT' : 'OFF-CENTER RIGHT');
+
+/* ---------- Per-step mode rules ---------- */
+const seek = { active: false, target: 0, speed: 0 };
+let launchT = -1;
+function modeKickoff() {
+  seek.active = false; seek.speed = 0;
+  launchT = -1;
+  resetTiles();
+}
+function modeRelease() { launchT = MODE.launch ? MODE.launch.delay : -1; }
+function modeTouch(car, relSpeed) {
+  if (MODE.seeker) {                                        // homing: aim at the other team's goal, faster with every touch
+    const S = MODE_SPEC.seeker;
+    seek.target = car.team === 'blue' ? 1 : -1;
+    seek.speed = seek.active ? Math.min(uu(S.maxSpeed), seek.speed + uu(S.speedPerTouch)) : uu(S.startSpeed);
+    seek.active = true;
+  }
+  if (MODE.arena === 'hex') {                               // hits charge the ball
+    dropBall.lastTeam = car.team;
+    dropBall.charge += relSpeed;
+    dropBall.level = Math.max(dropBall.level, dropChargeLevel());
+  }
+}
+const _sd = new CANNON.Vec3(), _sv = new CANNON.Vec3();
+function modeStep(dt) {
+  if (launchT > 0 && gameState === 'play') {               // kickoff pop: the ball launches straight up
+    launchT -= dt;
+    if (launchT <= 0) { ballBody.velocity.set(0, uu(MODE.launch.speed), 0); ballBody.angularVelocity.setZero(); }
+  }
+  if (MODE.seeker && seek.active && ballBody.type === CANNON.Body.DYNAMIC && gameState === 'play') {
+    const S = MODE_SPEC.seeker, p = ballBody.position, v = ballBody.velocity;
+    _sd.set(-p.x, uu(S.targetHeight) - p.y, seek.target * (HZ + 2) - p.z); _sd.normalize();
+    const sp = v.length();
+    if (sp > 0.5) {
+      _sv.copy(v); _sv.scale(1 / sp, _sv);
+      const ang = Math.acos(clamp(_sv.dot(_sd), -1, 1)), turn = Math.min(ang, S.turnRate * dt);
+      if (ang > 1e-4) {                                     // rotate the direction toward the target by at most turnRate·dt
+        const k = Math.sin(turn) / Math.sin(ang), k0 = Math.sin(ang - turn) / Math.sin(ang);
+        _sv.set(_sv.x * k0 + _sd.x * k, _sv.y * k0 + _sd.y * k, _sv.z * k0 + _sd.z * k);
+      }
+    } else _sv.copy(_sd);
+    const ns = sp + clamp(seek.speed - sp, -uu(S.speedAccel) * dt, uu(S.speedAccel) * dt);
+    v.set(_sv.x * ns, _sv.y * ns, _sv.z * ns);
+  }
+  if (MODE.arena === 'hex') updateBallFloor();
+}
+// Mode-specific scoring; returns the scoring team or null
+function modeGoalCheck() {
+  const p = ballBody.position;
+  if (MODE.arena === 'court') {
+    for (const sz of [-1, 1]) if (p.y < HOOP.scoreY && Math.hypot(p.x, p.z - sz * HOOP.z) < HOOP.r) return sz > 0 ? 'blue' : 'orange';
+    return null;
+  }
+  if (MODE.arena === 'hex') return p.y < -BALL_R - 0.3 ? (p.z > 0 ? 'blue' : 'orange') : null;   // through a hole in that team's half
+  const line = BALL.goalLine || GOAL_LINE;
+  if (Math.abs(p.x) < GOAL_HW && p.y < GOAL_H) {
+    if (p.z > line) return 'blue';
+    if (p.z < -line) return 'orange';
+  }
+  return null;
+}
 
 /* =============================================================================
    9. RENDERER, SCENE, LIGHTS
@@ -1771,7 +2496,76 @@ const lightOrange = new THREE.PointLight(0xff8a1f, 160, 70, 2); lightOrange.posi
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloomPass = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.55, 0.4, 1.05);
+/* ---------- Glow post-process ----------
+   Bright pixels (above the threshold in linear HDR) are blurred at four decreasing resolutions
+   and added back on top of the frame. */
+const GLOW_VS = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+class GlowPass extends Pass {
+  constructor(strength = 0.55, radius = 0.4, threshold = 1.05, levels = 4) {
+    super();
+    this.strength = strength; this.radius = radius; this.threshold = threshold; this.levels = levels;
+    const rt = () => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false });
+    this.a = []; this.b = [];
+    for (let i = 0; i < levels; i++) { this.a.push(rt()); this.b.push(rt()); }
+    this.highPass = new THREE.ShaderMaterial({
+      uniforms: { tDiffuse: { value: null }, threshold: { value: threshold } },
+      vertexShader: GLOW_VS,
+      fragmentShader: `uniform sampler2D tDiffuse; uniform float threshold; varying vec2 vUv;
+        void main() { vec3 c = texture2D(tDiffuse, vUv).rgb; float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+          gl_FragColor = vec4(c * smoothstep(threshold, threshold + 0.08, l), 1.0); }`,
+    });
+    this.blur = new THREE.ShaderMaterial({
+      uniforms: { tDiffuse: { value: null }, dir: { value: new THREE.Vector2() } },
+      vertexShader: GLOW_VS,
+      fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 dir; varying vec2 vUv;
+        void main() {
+          vec3 s = texture2D(tDiffuse, vUv).rgb * 0.2270270;
+          s += (texture2D(tDiffuse, vUv + dir * 1.3846154).rgb + texture2D(tDiffuse, vUv - dir * 1.3846154).rgb) * 0.3162162;
+          s += (texture2D(tDiffuse, vUv + dir * 3.2307692).rgb + texture2D(tDiffuse, vUv - dir * 3.2307692).rgb) * 0.0702703;
+          gl_FragColor = vec4(s, 1.0); }`,
+    });
+    this.combine = new THREE.ShaderMaterial({
+      uniforms: { tDiffuse: { value: null }, g0: { value: null }, g1: { value: null }, g2: { value: null }, g3: { value: null },
+        w: { value: new THREE.Vector4() }, strength: { value: strength } },
+      vertexShader: GLOW_VS,
+      fragmentShader: `uniform sampler2D tDiffuse, g0, g1, g2, g3; uniform vec4 w; uniform float strength; varying vec2 vUv;
+        void main() { vec4 base = texture2D(tDiffuse, vUv);
+          vec3 glow = texture2D(g0, vUv).rgb * w.x + texture2D(g1, vUv).rgb * w.y + texture2D(g2, vUv).rgb * w.z + texture2D(g3, vUv).rgb * w.w;
+          gl_FragColor = vec4(base.rgb + glow * strength, base.a); }`,
+    });
+    this.copy = new THREE.ShaderMaterial({
+      uniforms: { tDiffuse: { value: null } }, vertexShader: GLOW_VS,
+      fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main() { gl_FragColor = texture2D(tDiffuse, vUv); }',
+    });
+    this.quad = new FullScreenQuad(null);
+  }
+  setSize(width, height) {
+    let w = Math.max(1, Math.round(width / 2)), h = Math.max(1, Math.round(height / 2));
+    for (let i = 0; i < this.levels; i++) {
+      this.a[i].setSize(w, h); this.b[i].setSize(w, h);
+      w = Math.max(1, Math.round(w / 2)); h = Math.max(1, Math.round(h / 2));
+    }
+  }
+  draw(renderer, material, target) { this.quad.material = material; renderer.setRenderTarget(target); this.quad.render(renderer); }
+  render(renderer, writeBuffer, readBuffer) {
+    this.highPass.uniforms.tDiffuse.value = readBuffer.texture;
+    this.highPass.uniforms.threshold.value = this.threshold;
+    this.draw(renderer, this.highPass, this.a[0]);
+    for (let i = 0; i < this.levels; i++) {
+      if (i > 0) { this.copy.uniforms.tDiffuse.value = this.a[i - 1].texture; this.draw(renderer, this.copy, this.a[i]); }
+      const t = this.a[i];
+      this.blur.uniforms.tDiffuse.value = t.texture; this.blur.uniforms.dir.value.set(1 / t.width, 0); this.draw(renderer, this.blur, this.b[i]);
+      this.blur.uniforms.tDiffuse.value = this.b[i].texture; this.blur.uniforms.dir.value.set(0, 1 / t.height); this.draw(renderer, this.blur, t);
+    }
+    const f = [1.0, 0.8, 0.6, 0.4].map((x) => lerp(x, 1.2 - x, this.radius));
+    const u = this.combine.uniforms;
+    u.tDiffuse.value = readBuffer.texture; u.strength.value = this.strength; u.w.value.set(f[0], f[1], f[2], f[3]);
+    u.g0.value = this.a[0].texture; u.g1.value = this.a[1].texture; u.g2.value = this.a[2].texture; u.g3.value = this.a[3].texture;
+    this.draw(renderer, this.combine, this.renderToScreen ? null : writeBuffer);
+  }
+  dispose() { for (const r of [...this.a, ...this.b]) r.dispose(); for (const m of [this.highPass, this.blur, this.combine, this.copy]) m.dispose(); this.quad.dispose(); }
+}
+const bloomPass = new GlowPass(0.55, 0.4, 1.05);
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
 let bloomOn = true;
@@ -1819,12 +2613,18 @@ function makeFieldTexture() {
   g.lineJoin = 'round'; g.lineCap = 'round';
   const white = 'rgba(232,244,255,0.82)';
   g.strokeStyle = white; g.lineWidth = 3.4;
-  const outline = insetOutline(RAMP_R + 0.45, 0.25);
+  const outline = insetOutline(RAMP_R + 0.45, GOAL_HW > 0 ? 0.25 : null);
   g.beginPath(); outline.forEach((p, i) => (i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1])))); g.closePath(); g.stroke();
   g.beginPath(); g.moveTo(X(-HX + RAMP_R + 0.45), Y(0)); g.lineTo(X(HX - RAMP_R - 0.45), Y(0)); g.stroke();
-  g.beginPath(); g.arc(X(0), Y(0), 9.15 * S, 0, Math.PI * 2); g.stroke();
+  const mk = ARENA.markings;
+  if (mk !== 'hex') { g.beginPath(); g.arc(X(0), Y(0), (mk === 'court' ? 4.6 : 9.15) * S, 0, Math.PI * 2); g.stroke(); }
   g.fillStyle = white; g.beginPath(); g.arc(X(0), Y(0), 0.45 * S, 0, Math.PI * 2); g.fill();
-  for (const sz of [-1, 1]) {
+  if (mk === 'court') for (const sz of [-1, 1]) {             // key and arc in front of each rim
+    const zb = sz * (HZ - RAMP_R - 0.45), kw = HOOP.r + 2.2, kz = sz * (HOOP.z - HOOP.r - 3.5);
+    g.beginPath(); g.moveTo(X(-kw), Y(zb)); g.lineTo(X(-kw), Y(kz)); g.lineTo(X(kw), Y(kz)); g.lineTo(X(kw), Y(zb)); g.stroke();
+    g.beginPath(); g.arc(X(0), Y(sz * HOOP.z), 12.5 * S, sz > 0 ? Math.PI * 0.12 : Math.PI * 1.12, sz > 0 ? Math.PI * 0.88 : Math.PI * 1.88); g.stroke();
+  }
+  if (mk === 'soccer') for (const sz of [-1, 1]) {
     const zb = sz * (HZ - RAMP_R - 0.45);
     const box = (hw, depth) => { g.beginPath(); g.moveTo(X(-hw), Y(zb)); g.lineTo(X(-hw), Y(zb - sz * depth));
       g.lineTo(X(hw), Y(zb - sz * depth)); g.lineTo(X(hw), Y(zb)); g.stroke(); };
@@ -1838,8 +2638,7 @@ function makeFieldTexture() {
     g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.arc(X(x), Y(z), r * S, 0, Math.PI * 2); g.fill();
     g.strokeStyle = 'rgba(255,190,80,0.32)'; g.lineWidth = 2; g.beginPath(); g.arc(X(x), Y(z), r * S, 0, Math.PI * 2); g.stroke();
   };
-  PADS_SMALL.forEach(([x, z]) => seat(x, z, 1.0));
-  PADS_BIG.forEach(([x, z]) => seat(x, z, 1.75));
+  for (const p of pads) seat(p.x, p.z, p.big ? 1.75 : 1.0);
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = renderer.capabilities.getMaxAnisotropy();
@@ -1950,7 +2749,7 @@ function makeCrowdTexture() {
    11. ARENA VISUALS
    ============================================================================= */
 const TEX = {
-  field: makeFieldTexture(),
+  field: null,                                             // built per arena (loadMode)
   hexLine: makeHexTexture('#000000', '#ffffff', 2.4),
   hexAlpha: makeHexTexture('#3a3a3a', '#ffffff', 3.0),
   hexGray: makeHexTexture('#5d6670', '#cfd8e2', 2.4),
@@ -2073,7 +2872,8 @@ function buildArenaVisuals() {
   group.add(new THREE.Mesh(cg, ceilMat));
 
   group.add(buildEdgeLines());
-  for (const sz of [-1, 1]) group.add(buildGoal(sz));
+  if (GOAL_HW > 0) for (const sz of [-1, 1]) group.add(buildGoal(sz));
+  if (ARENA.buildVisualExtras) ARENA.buildVisualExtras(group);
   return group;
 }
 
@@ -2142,6 +2942,8 @@ function buildStadium() {
 /* =============================================================================
    12. BOOST PAD, BALL & CAR VISUALS
    ============================================================================= */
+const padRingSmall = new THREE.RingGeometry(0.62, 0.74, 32).rotateX(-Math.PI / 2), padRingBig = new THREE.RingGeometry(1.2, 1.38, 40).rotateX(-Math.PI / 2);
+const padRingMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.6, 0.8, 0.2), transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide });
 function buildPadVisuals() {
   const smallGeo = new THREE.CylinderGeometry(0.55, 0.62, 0.05, 28);
   const bigGeo = new THREE.CylinderGeometry(1.05, 1.2, 0.08, 36);
@@ -2161,13 +2963,17 @@ function buildPadVisuals() {
         blending: THREE.AdditiveBlending, depthWrite: false }));
       halo.scale.set(2.6, 2.6, 1); halo.position.y = 1.0; grp.add(halo);
     }
-    p.mesh = { grp, mat, orb, halo, phase: Math.random() * 6.28 };
+    const ring = new THREE.Mesh(p.big ? padRingBig : padRingSmall, padRingMat);   // respawn progress
+    ring.position.y = p.big ? 0.1 : 0.07; ring.visible = false; grp.add(ring);
+    p.mesh = { grp, mat, orb, halo, ring, phase: Math.random() * 6.28 };
     scene.add(grp);
   }
 }
 function updatePadVisuals(t) {
   for (const p of pads) {
     const m = p.mesh;
+    m.ring.visible = !p.active;
+    if (!p.active) m.ring.scale.setScalar(0.12 + 0.88 * clamp(1 - p.timer / p.respawn, 0, 1));
     if (p.big) {
       m.orb.visible = m.halo.visible = p.active;
       if (p.active) { m.orb.position.y = 1.0 + Math.sin(t * 2 + m.phase) * 0.12; m.orb.rotation.y = t * 1.5; m.halo.position.y = m.orb.position.y; }
@@ -2176,9 +2982,19 @@ function updatePadVisuals(t) {
   }
 }
 
-const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(BALL_R, 48, 32),
-  new THREE.MeshStandardMaterial({ map: TEX.ball, emissiveMap: TEX.ball, emissive: 0xffffff, emissiveIntensity: 0.12, roughness: 0.5, metalness: 0.05, envMapIntensity: 0.45 }));
+const ballMat = new THREE.MeshStandardMaterial({ map: TEX.ball, emissiveMap: TEX.ball, emissive: 0xffffff, emissiveIntensity: 0.12, roughness: 0.5, metalness: 0.05, envMapIntensity: 0.45 });
+const puckMat = [new THREE.MeshStandardMaterial({ color: 0x1b2230, emissive: 0x8fd8ff, emissiveIntensity: 0.55, roughness: 0.35, metalness: 0.4 }),   // rim band
+  new THREE.MeshStandardMaterial({ color: 0x10141c, roughness: 0.3, metalness: 0.5, envMapIntensity: 0.6 }), new THREE.MeshStandardMaterial({ color: 0x10141c, roughness: 0.3, metalness: 0.5 })];
+const ballMesh = new THREE.Mesh(new THREE.SphereGeometry(BALL_REST, 48, 32), ballMat);
 scene.add(ballMesh);
+function rebuildBallMesh() {
+  ballMesh.geometry.dispose();
+  if (BALL.shape === 'puck') { ballMesh.geometry = new THREE.CylinderGeometry(BALL_R, BALL_R, BALL_REST * 2, 48); ballMesh.material = puckMat; }
+  else { ballMesh.geometry = new THREE.SphereGeometry(BALL_REST, 48, 32); ballMesh.material = ballMat; }
+  ballRing.geometry.dispose();
+  ballRing.geometry = new THREE.RingGeometry(BALL_R * 0.86, BALL_R * 1.04, 64).rotateX(-Math.PI / 2);
+}
+const CHARGE_GLOW = [[new THREE.Color(1, 1, 1), 0.12], [new THREE.Color(1.0, 0.62, 0.15), 1.1], [new THREE.Color(0.45, 0.85, 1.6), 1.8]];
 
 const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.6, 2.2, 3.0), transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending,
   depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4 });
@@ -2207,9 +3023,30 @@ function makeCarShadow() {
 const TEAM_GLOW = { blue: new THREE.Color(0.12, 0.4, 1.2), orange: new THREE.Color(1.2, 0.45, 0.08) };
 const TEAM_HUB = { blue: new THREE.Color(0.3, 0.8, 1.8), orange: new THREE.Color(1.8, 0.8, 0.2) };
 const WHITE = new THREE.Color(1, 1, 1);
-function buildCarMesh(style) {
-  const team = style.team;
+// Body styles: side profiles (forward, up) drawn for a 1.18 × 0.84 × 0.36 reference box, spanning
+// up = −0.10 … 0.25; the body is then scaled to the selected hitbox so it fills the collision box.
+const BODY_STYLES = {
+  coupe: { body: [[-0.60, -0.10], [0.52, -0.10], [0.63, -0.05], [0.64, 0.0], [0.40, 0.07], [0.12, 0.10], [-0.40, 0.12], [-0.60, 0.11], [-0.62, 0.02]],
+    glass: [[0.14, 0.095], [-0.02, 0.235], [-0.30, 0.245], [-0.46, 0.115]], wing: 0.265 },
+  longcoupe: { body: [[-0.61, -0.10], [0.55, -0.10], [0.64, -0.06], [0.645, -0.01], [0.38, 0.05], [0.05, 0.085], [-0.45, 0.105], [-0.61, 0.095], [-0.63, 0.0]],
+    glass: [[0.06, 0.08], [-0.10, 0.20], [-0.38, 0.21], [-0.53, 0.10]], wing: 0.235 },
+  wedge: { body: [[-0.61, -0.10], [0.56, -0.10], [0.65, -0.07], [0.62, -0.03], [0.30, 0.04], [-0.48, 0.075], [-0.62, 0.065], [-0.63, -0.02]],
+    glass: [[0.10, 0.045], [-0.06, 0.16], [-0.36, 0.165], [-0.50, 0.07]], wing: 0.2 },
+  dart: { body: [[-0.60, -0.10], [0.48, -0.10], [0.66, -0.07], [0.665, -0.045], [0.42, 0.03], [0.10, 0.085], [-0.42, 0.105], [-0.61, 0.095], [-0.63, 0.0]],
+    glass: [[0.12, 0.08], [-0.04, 0.20], [-0.30, 0.21], [-0.46, 0.105]], wing: 0.245 },
+  hatch: { body: [[-0.60, -0.10], [0.52, -0.10], [0.63, -0.05], [0.64, 0.0], [0.38, 0.08], [0.10, 0.11], [-0.52, 0.12], [-0.61, 0.11], [-0.62, 0.02]],
+    glass: [[0.12, 0.105], [-0.04, 0.245], [-0.50, 0.245], [-0.58, 0.12]], wing: 0 },
+  van: { body: [[-0.61, -0.10], [0.55, -0.10], [0.63, -0.04], [0.64, 0.05], [0.47, 0.10], [-0.58, 0.115], [-0.62, 0.10], [-0.62, 0.0]],
+    glass: [[0.44, 0.10], [0.30, 0.245], [-0.56, 0.25], [-0.59, 0.115]], wing: 0 },
+};
+function buildCarMesh(style, geo, bodyKey = 'coupe') {
+  const team = style.team, bs = BODY_STYLES[bodyKey] || BODY_STYLES.coupe;
   const g = new THREE.Group();
+  const sx = geo.W / 0.84, sy = geo.H / 0.36, sz = geo.L / 1.18;
+  const bodyG = new THREE.Group();                         // reference body, scaled into the hitbox
+  bodyG.scale.set(sx, sy, sz);
+  bodyG.position.set(geo.off[0], geo.off[1] - 0.075 * sy, geo.off[2]);
+  g.add(bodyG);
   const paint = new THREE.MeshStandardMaterial({ color: style.paint, metalness: 0.3, roughness: 0.45, envMapIntensity: 0.25 });
   const accent = new THREE.MeshStandardMaterial({ color: style.accent, emissive: style.accent, emissiveIntensity: 0.06, metalness: 0.35, roughness: 0.45, envMapIntensity: 0.25 });
   const trim = new THREE.MeshStandardMaterial({ color: 0x14171e, metalness: 0.4, roughness: 0.55, envMapIntensity: 0.4 });
@@ -2219,50 +3056,51 @@ function buildCarMesh(style) {
     sh.moveTo(pts[0][0], pts[0][1]);
     for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]);
     sh.closePath();
-    const geo = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, steps: 1 });
-    geo.translate(0, 0, -depth / 2);
-    geo.rotateY(-Math.PI / 2);               // profile x → car forward (+Z), extrusion → width
-    return geo;
+    const eg = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, steps: 1 });
+    eg.translate(0, 0, -depth / 2);
+    eg.rotateY(-Math.PI / 2);                // profile x → car forward (+Z), extrusion → width
+    return eg;
   };
-  // Side profiles in (forward, up)
-  g.add(new THREE.Mesh(extrude([[-0.60, -0.10], [0.52, -0.10], [0.63, -0.05], [0.64, 0.0], [0.40, 0.07], [0.12, 0.10],
-    [-0.40, 0.12], [-0.60, 0.11], [-0.62, 0.02]], 0.74, 0.025), paint));
-  g.add(new THREE.Mesh(extrude([[0.14, 0.095], [-0.02, 0.235], [-0.30, 0.245], [-0.46, 0.115]], 0.56, 0.02), glass));
-  const box = (w, h, d, x, y, z, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); g.add(m); return m; };
-  box(0.86, 0.025, 0.16, 0, 0.27, -0.55, paint);                 // spoiler wing
-  box(0.86, 0.012, 0.025, 0, 0.285, -0.48, accent);              // wing trim
-  box(0.03, 0.13, 0.05, 0.26, 0.2, -0.55, accent); box(0.03, 0.13, 0.05, -0.26, 0.2, -0.55, accent);
+  bodyG.add(new THREE.Mesh(extrude(bs.body, 0.74, 0.025), paint));
+  bodyG.add(new THREE.Mesh(extrude(bs.glass, 0.56, 0.02), glass));
+  const box = (w, h, d, x, y, z, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); bodyG.add(m); return m; };
+  if (bs.wing) {
+    box(0.86, 0.025, 0.16, 0, bs.wing, -0.55, paint);           // spoiler wing
+    box(0.86, 0.012, 0.025, 0, bs.wing + 0.015, -0.48, accent);  // wing trim
+    box(0.03, bs.wing - 0.1, 0.05, 0.26, (bs.wing + 0.1) / 2, -0.55, accent); box(0.03, bs.wing - 0.1, 0.05, -0.26, (bs.wing + 0.1) / 2, -0.55, accent);
+  } else box(0.7, 0.02, 0.1, 0, 0.255, -0.5, accent);           // roof spoiler
   box(0.80, 0.025, 0.09, 0, -0.105, 0.60, trim);                 // front splitter
-  box(0.08, 0.02, 0.5, 0, 0.255, -0.15, accent);                 // roof stripe
+  box(0.08, 0.02, 0.5, 0, 0.2, -0.15, accent);                   // roof stripe
   box(0.025, 0.035, 0.86, 0.395, -0.07, 0.0, accent); box(0.025, 0.035, 0.86, -0.395, -0.07, 0.0, accent);   // side skirts
   const head = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 2.2, 2.0) });
   box(0.16, 0.035, 0.03, 0.24, 0.015, 0.63, head); box(0.16, 0.035, 0.03, -0.24, 0.015, 0.63, head);   // headlights (front)
-  box(0.66, 0.03, 0.02, 0, 0.075, -0.625, new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 0.1, 0.06) }));   // tail light (back)
+  box(0.66, 0.03, 0.02, 0, 0.065, -0.625, new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 0.1, 0.06) }));   // tail light (back)
   const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.12, 16, 1, true).rotateX(Math.PI / 2), trim);
-  nozzle.position.set(0, -0.01, -0.66); g.add(nozzle);
+  nozzle.position.set(0, -0.01, -0.66); bodyG.add(nozzle);
   // Boost flame (points backwards), tinted with the boost colour
   const flame = new THREE.Group(); flame.position.set(0, -0.01, -0.70);
   const flameMat = (op) => new THREE.MeshBasicMaterial({ transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   const flameOuter = flameMat(0.7), flameInner = flameMat(0.85);
-  const cone = (r, h, mat) => { const geo = new THREE.ConeGeometry(r, h, 14, 1, true); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, -h / 2); return new THREE.Mesh(geo, mat); };
+  const cone = (r, h, mat) => { const cg = new THREE.ConeGeometry(r, h, 14, 1, true); cg.rotateX(-Math.PI / 2); cg.translate(0, 0, -h / 2); return new THREE.Mesh(cg, mat); };
   flame.add(cone(0.085, 0.7, flameOuter));
   flame.add(cone(0.045, 0.42, flameInner));
-  flame.visible = false; g.add(flame);
-  // Team underglow
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.7).rotateX(-Math.PI / 2),
+  flame.visible = false; bodyG.add(flame);
+  // Team underglow (just above the ground at rest height)
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(geo.W * 1.55, geo.L * 1.45).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ map: TEX.radial, color: TEAM_GLOW[team], transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
-  glow.position.y = -0.31; g.add(glow);
-  // Wheels
-  const tireGeo = new THREE.CylinderGeometry(CAR.wheelR, CAR.wheelR, 0.13, 22).rotateZ(Math.PI / 2);
-  const rimGeo = new THREE.CylinderGeometry(0.105, 0.105, 0.136, 16).rotateZ(Math.PI / 2);
-  const spokeGeo = new THREE.BoxGeometry(0.138, 0.2, 0.035);
+  glow.position.set(0, -CAR.restH + 0.02, geo.off[2]); g.add(glow);
+  // Wheels at the hitbox's wheel positions (front pair first)
   const tireMat = new THREE.MeshStandardMaterial({ color: 0x0c0d10, roughness: 0.85, envMapIntensity: 0.3 });
   const rimMat = new THREE.MeshStandardMaterial({ color: 0xb8c2d0, metalness: 0.85, roughness: 0.3, envMapIntensity: 0.5 });
   const hubMat = new THREE.MeshBasicMaterial({ color: TEAM_HUB[team] });
-  const wheels = CAR.wheelPos.map((p) => {
-    const pivot = new THREE.Group(); pivot.position.set(p[0] * 1.04, -0.16, p[2]);
+  const wheels = geo.wheels.map((wd) => {
+    const r = wd.r;
+    const pivot = new THREE.Group();
+    pivot.position.set(Math.sign(wd.attach[0]) * Math.max(Math.abs(wd.attach[0]), geo.W / 2 - 0.03), wd.attach[1] - wd.rest, wd.attach[2]);
     const spin = new THREE.Group(); pivot.add(spin);
-    spin.add(new THREE.Mesh(tireGeo, tireMat)); spin.add(new THREE.Mesh(rimGeo, rimMat));
+    spin.add(new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.13, 22).rotateZ(Math.PI / 2), tireMat));
+    spin.add(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.62, r * 0.62, 0.136, 16).rotateZ(Math.PI / 2), rimMat));
+    const spokeGeo = new THREE.BoxGeometry(0.138, r * 1.18, 0.035);
     const s1 = new THREE.Mesh(spokeGeo, hubMat); spin.add(s1);
     const s2 = new THREE.Mesh(spokeGeo, hubMat); s2.rotation.x = Math.PI / 2; spin.add(s2);
     g.add(pivot);
@@ -2280,7 +3118,7 @@ function applyCarStyle(vis, style) {
   vis.boostCol.copy(style.boost).multiplyScalar(1.8);       // boost particles
 }
 function attachCarVisuals(car) {
-  car.vis = buildCarMesh(car.style);
+  car.vis = buildCarMesh(car.style, car.geo, VEHICLES[car.vehicle].body);
   scene.add(car.vis.group);
   car.shadow = makeCarShadow();
   if (!car.isPlayer) {                                      // floating name tag
@@ -2411,6 +3249,14 @@ const FX = {
       0.3, 0.1, 0.03, 0.9 + Math.random() * 0.7, 1.4 + Math.random() * 0.8, 0.6, 1.2, 1.5);            // glowing smoke
     demoLight.position.set(x, y + 1, z); demoLightT = 0.8;
   },
+  tiles(x, z, level, team) {                                  // floor tiles cracking / breaking
+    const c = team === 'blue' ? [0.6, 1.5, 3.2] : [3.2, 1.5, 0.45], n = 40 + level * 60;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, r = Math.random() * (1.5 + level * 5);
+      emit(x + Math.cos(a) * r, 0.1, z + Math.sin(a) * r, rnd(3), 2 + Math.random() * 6, rnd(3), c[0], c[1], c[2], 0.15 + Math.random() * 0.2, 0.5 + Math.random() * 0.5, -9, 1);
+    }
+    shake = Math.max(shake, 0.25 + level * 0.2);
+  },
   dust(car) {                                                 // wavedash puff at the wheels
     const p = car.body.position, v = car.body.velocity;
     for (let i = 0; i < 26; i++) {
@@ -2437,8 +3283,9 @@ const CHAT_KEYS = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Numpad1: 0, Nump
 
 addEventListener('keydown', (e) => {
   const tag = e.target && e.target.tagName;
-  if (gameState === 'menu') {
-    if (e.code === 'Enter' && tag !== 'INPUT' && tag !== 'BUTTON') { e.preventDefault(); startFromMenu(); }
+  if (gameState === 'menu' || gameState === 'ended') {
+    if (e.code === 'Escape' && !$('settings').classList.contains('hidden')) UI.settings(false);
+    else if (gameState === 'menu' && e.code === 'Enter' && tag !== 'INPUT' && tag !== 'BUTTON' && tag !== 'SELECT') { e.preventDefault(); startFromMenu(); }
     return;
   }
   if (e.code === 'Space' || e.code === 'Tab' || e.code.startsWith('Arrow') || (tag === 'BUTTON' && e.code === 'Enter')) e.preventDefault();
@@ -2454,7 +3301,7 @@ addEventListener('keydown', (e) => {
     case 'KeyH': UI.toggleHelp(); break;
     case 'KeyM': UI.toast(AudioSys.toggleMute() ? 'Sound off' : 'Sound on'); break;
     case 'KeyG': setBloom(!bloomOn); UI.toast(bloomOn ? 'Glow on' : 'Glow off'); break;
-    case 'Escape': case 'KeyP': setPaused(!paused); break;
+    case 'Escape': case 'KeyP': if (!$('settings').classList.contains('hidden')) UI.settings(false); else if (gameState !== 'ended') setPaused(!paused); break;
   }
 });
 addEventListener('keyup', (e) => { keys.delete(e.code); if (e.code === 'Tab') sbHeld = false; });
@@ -2546,7 +3393,7 @@ const AudioSys = (() => {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       ctx = new AC();
-      master = ctx.createGain(); master.gain.value = muted ? 0 : 0.55;
+      master = ctx.createGain(); master.gain.value = muted ? 0 : 0.7 * settings.volume;
       const comp = ctx.createDynamicsCompressor();
       master.connect(comp); comp.connect(ctx.destination);
       noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
@@ -2601,7 +3448,8 @@ const AudioSys = (() => {
     chime(v = 1) { tone('sine', 1318.5, 1318.5, 0.3, 0.15 * v); tone('sine', 1975.5, 1975.5, 0.45, 0.12 * v, 0.075); tone('triangle', 2637, 2637, 0.2, 0.035 * v, 0.075); },
     whoosh() { burst(0.7, 900, 0.18, 'bandpass', 0.7); },
     beep(go) { tone('square', go ? 880 : 440, go ? 880 : 440, go ? 0.4 : 0.15, 0.08); },
-    toggleMute() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.55; return muted; },
+    toggleMute() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.7 * settings.volume; return muted; },
+    setVolume() { if (master && !muted) master.gain.value = 0.7 * settings.volume; },
   };
 })();
 
@@ -2609,6 +3457,7 @@ const AudioSys = (() => {
    16. HUD, MENUS, SCOREBOARD, CHAT
    ============================================================================= */
 const $ = (id) => document.getElementById(id);
+const fmtClock = (t) => { t = Math.max(0, Math.floor(t)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ARC_LEN = 2 * Math.PI * 50 * 0.75;
 const TEAM_NOTES = { 1: 'You vs 1 bot', 2: 'You + 1 bot teammate vs 2 bots', 3: 'You + 2 bot teammates vs 3 bots', 0: 'Free play — no bots, R resets your car' };
@@ -2616,8 +3465,8 @@ const UI = (() => {
   const el = { sB: $('sBlue'), sO: $('sOrange'), arc: $('boostArc'), num: $('boostNum'), speed: $('speed'), cam: $('cam'),
     help: $('help'), flash: $('flash'), banner: $('banner'), bBig: $('bBig'), bSub: $('bSub'), bWho: $('bWho'), count: $('count'),
     toast: $('toast'), menu: $('menu'), pause: $('pause'), chat: $('chat'), feed: $('feed'), demo: $('demo'), demoSub: $('demoSub'),
-    replayInfo: $('replayInfo'), sb: $('scoreboard'), sbBody: $('sbBody'), sbScore: $('sbScore'), sbFoot: $('sbFoot'), mode: $('mode') };
-  let lastBoost = -1, lastInf = null, lastSpeed = -1, lastSS = false, countTimer = 0, toastTimer = 0, bannerTimer = 0, sbT = 0, lastDemo = '';
+    replayInfo: $('replayInfo'), timer: $('timer'), charge: $('charge'), pickup: $('pickup'), end: $('endScreen'), settings: $('settings'), sb: $('scoreboard'), sbBody: $('sbBody'), sbScore: $('sbScore'), sbFoot: $('sbFoot'), mode: $('mode') };
+  let lastBoost = -1, lastInf = null, lastSpeed = -1, lastSS = false, lastUnits = '', lastClock = '', lastCharge = -2, countTimer = 0, toastTimer = 0, bannerTimer = 0, sbT = 0, lastDemo = '';
   function pushMsg(box, html, cls, life) {
     const d = document.createElement('div');
     d.className = 'msg ' + cls; d.innerHTML = html;
@@ -2642,10 +3491,11 @@ const UI = (() => {
     el.sbFoot.textContent = modeText();
   }
   function modeText() {
-    const parts = [settings.teamSize ? `${settings.teamSize}V${settings.teamSize}` : 'SOLO'];
-    if (settings.gravity !== 'normal') parts.push(settings.gravity === 'low' ? 'LOW-G' : 'ZERO-G');
+    const parts = [MODE.name.toUpperCase(), settings.teamSize ? `${settings.teamSize}V${settings.teamSize}` : 'SOLO'];
+    if (settings.gravity !== 'normal') parts.push(settings.gravity.toUpperCase() + ' GRAVITY');
+    if (settings.recharge && !MODE.recharge) parts.push('RECHARGE');
     if (settings.boomer) parts.push('BOOMER');
-    if (settings.unlimited) parts.push('UNLIMITED BOOST');
+    if (settings.unlimited || MODE.unlimitedBoost) parts.push('UNLIMITED BOOST');
     return parts.join(' · ');
   }
   return {
@@ -2658,8 +3508,17 @@ const UI = (() => {
         el.num.textContent = inf ? '∞' : b;
         el.arc.setAttribute('stroke-dasharray', `${(ARC_LEN * player.boost / 100).toFixed(1)} 999`);
       }
-      const kmh = Math.round(player.speed * 3.6), ss = player.supersonic && player.active;
-      if (kmh !== lastSpeed || ss !== lastSS) { lastSpeed = kmh; lastSS = ss; el.speed.textContent = ss ? `SUPERSONIC · ${kmh} KM/H` : `${kmh} KM/H`; el.speed.classList.toggle('ss', ss); }
+      const un = settings.units, sp = Math.round(player.speed * (un === 'mph' ? 2.23694 : un === 'uu' ? 100 : 3.6)), ss = player.supersonic && player.active;
+      if (sp !== lastSpeed || ss !== lastSS || un !== lastUnits) {
+        lastSpeed = sp; lastSS = ss; lastUnits = un;
+        const u = un === 'mph' ? 'MPH' : un === 'uu' ? 'UU/S' : 'KM/H';
+        el.speed.textContent = ss ? `SUPERSONIC · ${sp} ${u}` : `${sp} ${u}`; el.speed.classList.toggle('ss', ss);
+      }
+      // match clock
+      const tt = overtime ? '+' + fmtClock(otTime) : settings.matchLength > 0 ? fmtClock(Math.ceil(matchTime)) : '∞';
+      if (tt !== lastClock) { lastClock = tt; el.timer.textContent = tt; el.timer.classList.toggle('ot', overtime); el.timer.classList.toggle('low', !overtime && settings.matchLength > 0 && matchTime <= 30); }
+      const lv = MODE.arena === 'hex' ? dropBall.level : -1;
+      if (lv !== lastCharge) { lastCharge = lv; el.charge.classList.toggle('on', lv >= 0); [...el.charge.querySelectorAll('i')].forEach((d, i) => { d.classList.toggle('lit', lv > i); d.classList.toggle('lit2', lv === 2); }); }
       el.cam.classList.toggle('on', ballCam && gameState !== 'menu');
       if (player.demolished) {
         const txt = `RESPAWNING IN ${Math.max(0, player.respawnT).toFixed(1)}`;
@@ -2715,6 +3574,20 @@ const UI = (() => {
       }
     },
     scoreboard(on) { if (!on) { sbHeld = false; sbPad = false; el.sb.classList.remove('on'); } },
+    pickup(amount) { el.pickup.textContent = `+${amount}`; el.pickup.classList.remove('go'); void el.pickup.offsetWidth; el.pickup.classList.add('go'); },
+    settings(on) { el.settings.classList.toggle('hidden', !on); if (on) syncSettings(); else { const a = document.activeElement; if (a && a.blur) a.blur(); } },
+    endScreen(on) {
+      el.end.classList.toggle('hidden', !on);
+      if (!on) return;
+      const win = score.blue === score.orange ? null : score.blue > score.orange ? 'blue' : 'orange';
+      $('endTitle').textContent = win ? `${win.toUpperCase()} WINS` : 'DRAW';
+      $('endTitle').style.color = win === 'blue' ? '#5aa6ff' : win === 'orange' ? '#ffa04d' : '';
+      $('endScore').textContent = `${score.blue} – ${score.orange}`;
+      const pts = (c) => c.stats.goals * 100 + c.stats.assists * 50 + c.stats.saves * 50 + c.stats.shots * 20 + c.stats.demos * 10;
+      const mvp = cars.slice().sort((a, b) => pts(b) - pts(a))[0];
+      $('endMvp').textContent = mvp && pts(mvp) > 0 ? `MVP · ${mvp.name.toUpperCase()}` : '';
+      $('endBody').innerHTML = cars.map((c) => `<tr class="${c.team}"><td>${esc(c.name)}</td><td>${c.stats.goals}</td><td>${c.stats.assists}</td><td>${c.stats.saves}</td><td>${c.stats.shots}</td><td>${c.stats.demos}</td></tr>`).join('');
+    },
   };
 })();
 
@@ -2741,12 +3614,50 @@ const PRESETS = [
 function syncMenu() {
   for (const b of $('optTeam').children) b.classList.toggle('on', +b.dataset.v === settings.teamSize);
   for (const b of $('optGrav').children) b.classList.toggle('on', b.dataset.v === settings.gravity);
+  for (const b of $('optMode').children) b.classList.toggle('on', b.dataset.v === settings.mode);
+  for (const b of $('optVehicle').children) b.classList.toggle('on', b.dataset.v === settings.vehicle);
+  $('optHitbox').value = settings.hitbox;
+  { const hb = HITBOXES[playerHitboxKey()]; $('hitboxNote').textContent = `${hb.name}: ${hb.dims.map((v) => v.toFixed(2)).join(' × ')} uu`; }
+  $('modeNote').textContent = MODES[settings.mode].desc;
+  $('optRecharge').classList.toggle('on', settings.recharge);
   $('optBoomer').classList.toggle('on', settings.boomer);
   $('optUnlimited').classList.toggle('on', settings.unlimited);
   $('colPaint').value = settings.paint; $('colAccent').value = settings.accent; $('colBoost').value = settings.boost;
   $('teamNote').textContent = TEAM_NOTES[settings.teamSize];
 }
 function menuChanged() { syncMenu(); restylePlayer(); saveSettings(); }
+for (const [k, v] of Object.entries(VEHICLES)) {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.v = k; b.textContent = v.name; $('optVehicle').appendChild(b);
+}
+$('optHitbox').innerHTML = '<option value="auto">Vehicle default</option>' + Object.entries(HITBOXES).map(([k, h]) => `<option value="${k}">${h.name}</option>`).join('');
+$('optMode').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || b.dataset.v === settings.mode) return;
+  settings.mode = b.dataset.v; saveSettings(); syncMenu();
+  if (gameState === 'menu') poseShowroom();                // show the chosen mode's arena behind the menu
+});
+$('optVehicle').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { settings.vehicle = b.dataset.v; menuChanged(); if (gameState === 'menu') poseShowroom(); } });
+$('optHitbox').addEventListener('change', (e) => { settings.hitbox = e.target.value; menuChanged(); if (gameState === 'menu') poseShowroom(); });
+$('optRecharge').addEventListener('click', () => { settings.recharge = !settings.recharge; menuChanged(); });
+function syncSettings() {
+  for (const b of $('setLength').children) b.classList.toggle('on', +b.dataset.v === settings.matchLength);
+  for (const b of $('setUnits').children) b.classList.toggle('on', b.dataset.v === settings.units);
+  const sl = [['setFov', 'fov', (v) => `${v}°`], ['setDist', 'camDist', (v) => `${v} uu`], ['setHeight', 'camHeight', (v) => `${v} uu`], ['setStiff', 'camStiff', (v) => `${(+v).toFixed(2)}×`], ['setVol', 'volume', (v) => `${Math.round(v * 100)}%`]];
+  for (const [id, k, f] of sl) { $(id).value = settings[k]; $(id + 'V').textContent = f(settings[k]); }
+  $('setGlow').classList.toggle('on', settings.glow); $('setHelp').classList.toggle('on', settings.help);
+}
+for (const [id, k, f] of [['setFov', 'fov'], ['setDist', 'camDist'], ['setHeight', 'camHeight'], ['setStiff', 'camStiff'], ['setVol', 'volume']]) {
+  $(id).addEventListener('input', (e) => { settings[k] = +e.target.value; syncSettings(); if (k === 'volume') AudioSys.setVolume(); });
+  $(id).addEventListener('change', () => saveSettings());
+}
+$('setLength').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { settings.matchLength = +b.dataset.v; syncSettings(); saveSettings(); } });
+$('setUnits').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { settings.units = b.dataset.v; syncSettings(); saveSettings(); } });
+$('setGlow').addEventListener('click', () => { settings.glow = !settings.glow; setBloom(settings.glow); syncSettings(); saveSettings(); });
+$('setHelp').addEventListener('click', () => { settings.help = !settings.help; $('help').classList.toggle('hidden', !settings.help); syncSettings(); saveSettings(); });
+$('btnSettings').addEventListener('click', () => UI.settings(true));
+$('btnPauseSettings').addEventListener('click', () => UI.settings(true));
+$('btnSettingsClose').addEventListener('click', () => UI.settings(false));
+$('btnRematch').addEventListener('click', () => { UI.endScreen(false); startMatch(); canvas.focus(); });
+$('btnEndMenu').addEventListener('click', () => { UI.endScreen(false); openMenu(); });
 $('optTeam').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { settings.teamSize = +b.dataset.v; menuChanged(); } });
 $('optGrav').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { settings.gravity = b.dataset.v; menuChanged(); } });
 $('optBoomer').addEventListener('click', () => { settings.boomer = !settings.boomer; menuChanged(); });
@@ -2782,29 +3693,24 @@ function rotateTowards(v, target, k, fallbackAxis) {
   _v3.normalize();
   v.applyQuaternion(_q1.setFromAxisAngle(_v3, ang * k)).normalize();
 }
-function clampToArena(p) {
+function clampToArena(p) {                                  // keep the camera lens inside the arena
   const m = 0.4;
-  const inGoal = Math.abs(p.x) < GOAL_HW - m && p.y < GOAL_H - m;
-  const zLim = inGoal ? HZ + GOAL_D - m : HZ - m;
-  p.x = clamp(p.x, -HX + m, HX - m);
-  p.z = clamp(p.z, -zLim, zLim);
+  const inGoal = GOAL_HW > 0 && Math.abs(p.x) < GOAL_HW - m && p.y < GOAL_H - m;
   p.y = clamp(p.y, m, CEIL - m);
-  if (!inGoal) {
-    const lim = HX + HZ - CUT - m * Math.SQRT2, e = Math.abs(p.x) + Math.abs(p.z) - lim;
-    if (e > 0) { p.x -= Math.sign(p.x) * e / 2; p.z -= Math.sign(p.z) * e / 2; }
-    // keep the lens out of the curved ramps
-    let best = Infinity, bnx = 0, bnz = 0;
-    for (let i = 0; i < 8; i++) {
-      const a = OCT[i], b = OCT[(i + 1) % 8], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
-      const nx = -dz / L, nz = dx / L, dist = (p.x - a[0]) * nx + (p.z - a[1]) * nz;
-      if (dist < best) { best = dist; bnx = nx; bnz = nz; }
-    }
-    for (const top of [false, true]) {
-      const hy = top ? CEIL - p.y : p.y;
-      if (best < RAMP_R && hy < RAMP_R) {
-        const cx = RAMP_R - best, cy = RAMP_R - hy, dd = Math.hypot(cx, cy), lim2 = RAMP_R - m;
-        if (dd > lim2) { const push = dd - lim2; p.x += bnx * push * cx / dd; p.z += bnz * push * cx / dd; p.y += (top ? -1 : 1) * push * cy / dd; }
-      }
+  if (inGoal && Math.abs(p.z) > HZ - 1) { p.z = clamp(p.z, -(HZ + GOAL_D - m), HZ + GOAL_D - m); return p; }
+  let best = Infinity, bnx = 0, bnz = 0;
+  for (let i = 0, n = OUTLINE.length; i < n; i++) {
+    const a = OUTLINE[i], b = OUTLINE[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
+    const nx = -dz / L, nz = dx / L;
+    let dist = (p.x - a[0]) * nx + (p.z - a[1]) * nz;
+    if (dist < m) { p.x += nx * (m - dist); p.z += nz * (m - dist); dist = m; }
+    if (dist < best) { best = dist; bnx = nx; bnz = nz; }
+  }
+  for (const top of [false, true]) {                         // keep the lens out of the curved ramps
+    const hy = top ? CEIL - p.y : p.y;
+    if (best < RAMP_R && hy < RAMP_R) {
+      const cx = RAMP_R - best, cy = RAMP_R - hy, dd = Math.hypot(cx, cy), lim2 = RAMP_R - m;
+      if (dd > lim2) { const push = dd - lim2; p.x += bnx * push * cx / dd; p.z += bnz * push * cx / dd; p.y += (top ? -1 : 1) * push * cy / dd; }
     }
   }
   return p;
@@ -2850,6 +3756,7 @@ function updateCamera(dt, t) {
     return;
   }
   const carPos = player.P, carQuat = player.Q, ballPos = ballInterp.P;
+  const camD = uu(settings.camDist), camH = uu(settings.camHeight), stiff = settings.camStiff;
   const useBall = ballCam && ballVisible;
   const tUp = player.contacts >= 2 ? _v1.set(player.normal.x, player.normal.y, player.normal.z) : _v1.set(0, 1, 0);
   rotateTowards(camState.up, tUp, camState.snap ? 1 : damp(player.contacts >= 2 ? 3.2 : 2.0, dt), camState.fwd);
@@ -2860,19 +3767,19 @@ function updateCamera(dt, t) {
   target.addScaledVector(up, -target.dot(up));
   if (target.lengthSq() > 0.02) {
     target.normalize();
-    rotateTowards(camState.fwd, target, camState.snap ? 1 : damp(useBall ? 7 : 6, dt), up);
+    rotateTowards(camState.fwd, target, camState.snap ? 1 : damp((useBall ? 7 : 6) * stiff, dt), up);
   }
   camState.fwd.addScaledVector(up, -camState.fwd.dot(up)).normalize();
   const fwd = camState.fwd;
   // ball cam: tilt toward a high ball, but drop the lens as it tilts so the car stays in frame
-  let hTarget = 1.05;
+  let hTarget = camH;
   if (useBall) {
     const d = _v3.subVectors(ballPos, carPos);
-    const e0 = Math.atan2(d.dot(up) - 1.05, Math.max(0.1, d.dot(fwd) + 2.8));
-    hTarget = 1.05 - 1.5 * clamp(e0, 0, 0.5);
+    const e0 = Math.atan2(d.dot(up) - camH, Math.max(0.1, d.dot(fwd) + camD));
+    hTarget = camH - 1.5 * clamp(e0, 0, 0.5);
   }
   camState.h += (hTarget - camState.h) * (camState.snap ? 1 : damp(6, dt));
-  const pos = camera.position.copy(carPos).addScaledVector(fwd, -2.8).addScaledVector(up, camState.h);
+  const pos = camera.position.copy(carPos).addScaledVector(fwd, -camD).addScaledVector(up, camState.h);
   let look;
   if (useBall) {
     const d = _v3.subVectors(ballPos, pos), dU = d.dot(up), dF = Math.max(0.1, d.dot(fwd));
@@ -2885,7 +3792,7 @@ function updateCamera(dt, t) {
   camera.lookAt(look);
   camState.look.copy(look);
   const aspect = innerWidth / innerHeight;
-  const baseV = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(106) / 2) / aspect) * 180 / Math.PI, 62, 92);
+  const baseV = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(settings.fov) / 2) / aspect) * 180 / Math.PI, 45, 100);
   setFov(baseV + (player.supersonic ? 4 : 0), dt);
   camState.snap = false;
 }
@@ -2946,12 +3853,12 @@ function updateCarVisual(car, dt, alpha) {
   car.Q.slerpQuaternions(car.prevQ, _q1.copy(b.quaternion), alpha);
   const steerVis = clamp(car.steer, -1, 1) * 0.42 * (1 - Math.min(0.6, car.speed / 40));
   car.wheels.forEach((wh, i) => {
-    const target = wh.contact ? wh.dist : CAR.restLen + 0.02;
+    const target = wh.contact ? wh.dist : wh.reach + 0.02;
     wh.visDist += (target - wh.visDist) * damp(30, dt);
     const wv = vis.wheels[i];
-    wv.pivot.position.y = CAR.wheelPos[i][1] - (wh.visDist - CAR.wheelR);
+    wv.pivot.position.y = wh.attach[1] - (wh.visDist - wh.r);
     if (i < 2) wv.pivot.rotation.y = -steerVis;
-    wh.spin += car.fwdSpeed / CAR.wheelR * dt;
+    wh.spin += car.fwdSpeed / wh.r * dt;
     wv.spin.rotation.x = wh.spin;
   });
   drawCarFx(car, dt, car.boosting, car.supersonic, _vel.copy(b.velocity));
@@ -2976,7 +3883,7 @@ function applyReplayFrame(dt) {                              // pose ball and ca
     if (sdt > 0 && !camState.replaySnap) _vel.subVectors(c.P, _v2).divideScalar(sdt); else _vel.set(0, 0, 0);
     if (_vel.lengthSq() > 2500) _vel.set(0, 0, 0);             // jumped between kickoff spots, not a real move
     const fs = _vel.dot(_cf.set(0, 0, 1).applyQuaternion(c.Q));
-    c.vis.wheels.forEach((wv, j) => { c.wheels[j].spin += fs / CAR.wheelR * sdt; wv.spin.rotation.x = c.wheels[j].spin; });
+    c.vis.wheels.forEach((wv, j) => { c.wheels[j].spin += fs / c.wheels[j].r * sdt; wv.spin.rotation.x = c.wheels[j].spin; });
     drawCarFx(c, sdt, B[A + 8] > 0.5, B[A + 9] > 0.5, _vel);
   }
 }
@@ -3039,12 +3946,14 @@ function updateVisuals(dt, alpha, t) {
     if (gameState === 'play' && y0 > 2.5) {                  // predicted landing spot on the floor
       const tl = g > 0.01 ? (bv.y + Math.sqrt(bv.y * bv.y + 2 * g * y0)) / g : (bv.y < -0.1 ? y0 / -bv.y : -1);
       const lx = ballBody.position.x + bv.x * tl, lz = ballBody.position.z + bv.z * tl;
-      if (tl > 0.25 && tl < 8 && Math.abs(lx) < HX - RAMP_R && Math.abs(lz) < HZ - RAMP_R && Math.abs(lx) + Math.abs(lz) < HX + HZ - CUT - 3) {
+      if (tl > 0.25 && tl < 8 && insideOutline(lx, lz, RAMP_R + 1)) {
         landMarker.visible = true; landMarker.position.set(lx, 0.03, lz); landMarker.rotation.y = t * 2;
       }
     }
   }
   updatePadVisuals(t);
+  updateTileVisuals(dt);
+  if (BALL.shape === 'sphere') { const cg = CHARGE_GLOW[MODE.arena === 'hex' ? dropBall.level : 0]; ballMat.emissive.copy(cg[0]); ballMat.emissiveIntensity = cg[1]; }
   updateParticles(replaying ? dt * REPLAY_SPEED : dt);
   updateFxLights(dt);
   shake = Math.max(0, shake - dt * 1.6);
@@ -3053,9 +3962,7 @@ function updateVisuals(dt, alpha, t) {
 /* =============================================================================
    19. BUILD + MAIN LOOP
    ============================================================================= */
-buildArenaVisuals();
 buildStadium();
-buildPadVisuals();
 
 function updatePointScale() {
   pMat.uniforms.uScale.value = renderer.domElement.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
@@ -3065,7 +3972,6 @@ function onResize() {
   renderer.setSize(innerWidth, innerHeight);
   composer.setPixelRatio(pixelRatio);
   composer.setSize(innerWidth, innerHeight);
-  bloomPass.resolution.set(innerWidth / 2, innerHeight / 2);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   updatePointScale();
@@ -3073,7 +3979,7 @@ function onResize() {
 addEventListener('resize', onResize);
 onResize();
 
-player = createCar('blue', { isPlayer: true, name: 'You', style: playerStyle() });
+player = createCar('blue', { isPlayer: true, name: 'You', style: playerStyle(), vehicle: settings.vehicle, hitbox: playerHitboxKey() });
 cars.push(player);
 attachCarVisuals(player);
 openMenu();
@@ -3089,7 +3995,7 @@ function frame(now) {
   if (!paused) elapsed += dt;
   if (!paused && !manual) {
     if (gameState === 'replay') tickReplay(dt);
-    else if (gameState !== 'menu') {
+    else if (gameState !== 'menu' && gameState !== 'ended') {
       if (input.camEdge) ballCam = !ballCam;
       if (input.resetEdge && (gameState === 'play' || gameState === 'goal')) {
         if (settings.teamSize === 0 && player.active) spawnForFormation(player, player.slot || FORMATIONS[0]);
@@ -3121,12 +4027,18 @@ function render(dt, now) {
     }
   }
 }
+setBloom(settings.glow);
+$('help').classList.toggle('hidden', !settings.help);
 requestAnimationFrame(frame);
 
 /* ---------- test / debug handle ---------- */
 window.__game = {
   THREE, CANNON, world, ballBody, pads, score, stats, CAR, PATH, arenaBodies, FORMATIONS, AI, Replay, replayState, mut, touchLog,
-  DEMO_SPAWNS, GRAVITY_PRESETS, UI,
+  DEMO_SPAWNS, GRAVITY_PRESETS, UI, HITBOXES, VEHICLES, SPEC, setCarHitbox, toSpec, applyPlayerVehicle,
+  MODES, MODE_SPEC, loadMode, tiles, TILE, HOOP, seek, dropBall, tileAt, ARENAS, get mode() { return MODE; }, get ballDef() { return BALL; },
+  get arena() { return ARENA; }, get launchT() { return launchT; }, BUMP, carMask, ballMask,
+  get clock() { return { matchTime, overtime, buzzer, otTime }; },
+  renderInfo() { renderer.info.autoReset = false; renderer.info.reset(); renderer.render(scene, camera); const r = { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; renderer.info.autoReset = true; return r; },
   get settings() { return settings; },
   get car() { return player; }, get carBody() { return player.body; }, get player() { return player; }, get cars() { return cars; },
   get opponent() { return cars.find((c) => c.team === 'orange') || null; },
@@ -3141,7 +4053,7 @@ window.__game = {
   stopLoop() { loopStopped = true; },
   startLoop() { if (loopStopped) { loopStopped = false; last = performance.now(); requestAnimationFrame(frame); } },
   start(opts) { if (opts) Object.assign(settings, opts); startMatch(); },
-  startMatch, openMenu, applyMutators, kickoff, placeBall, setBloom, setPaused, demolish, checkDemos, quickChat, skipReplay, tickReplay,
+  startMatch, openMenu, applyMutators, kickoff, placeBall, setBloom, setPaused, demolish, carCarContacts, quickChat, skipReplay, tickReplay,
   startFromMenu, headingIntoGoal, creditGoal, registerTouch,
   setInput(o) { inputOverride = o ? Object.assign({ ...NO_INPUT }, o) : null; return inputOverride; },
   step(n, ctl) {

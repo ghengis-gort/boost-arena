@@ -1,31 +1,37 @@
 # Boost Arena
 
-A browser 3D vehicular soccer game: rocket-powered cars, a big ball, two goals. It is a single self-contained HTML page built with Three.js (rendering) and cannon-es (physics). There are no build steps or asset files.
+A physics-based competitive car soccer game for the browser. It is a single self-contained HTML page built with Three.js (rendering) and cannon-es (physics), with no build steps or asset files.
 
 **Play:** https://ghengis-gort.github.io/boost-arena/
 
-## Features
+## Game modes
 
-- Driving, boost, jumps, double jumps and 360° flips, all tuned to fixed simulation constants.
-- Supersonic demolitions with a 3 s respawn, flip resets, dedicated air roll, and wavedashes.
-- 1v1, 2v2 and 3v3 against bots, plus a solo free-play mode.
-- Instant goal replays from a broadcast camera at 0.65× speed. Press Space to skip.
-- A live scoreboard (hold Tab) and quick chat (keys 1–4).
-- Custom paint, accent and boost colours.
-- Mutators: Low-G, Zero-G, Boomer ball and unlimited boost.
+- **Classic:** score in the opposing net on the main arena (8192 × 10240 × 2044 uu).
+- **Ice Puck:** a heavy, low-friction puck on the main arena.
+- **Seeker:** after a touch, the ball homes in on the other team's goal, faster with every touch. Unlimited boost.
+- **Rimshot:** a smaller court with a rim and basket at each end. The ball pops up at kickoff.
+- **Shatterfloor:** a hexagonal arena with 70 tiles per side. Land hard shots to crack and open the other team's tiles, then drop the ball through a hole.
+
+## Simulation
+
+- Fixed 120 Hz physics step. All tuning values are kept in one configuration block in uu (1 uu = 1 cm).
+- Speed-dependent steering angles, a powerslide, and wall and ceiling driving.
+- Raycast suspension, jumps, double jumps, flips and air control.
+- Bumps with knockback and a cooldown, and demolitions (including tail-first).
+- Six selectable hitboxes: Balanced, Long, Flat, Narrow, Mid and Tall. Each has its own collision box and wheel layout.
 
 ## Controls
 
 | Key | Action |
 | --- | --- |
 | W A S D | Drive and steer. In the air: W/S pitch, A/D yaw |
-| Q / E | Air roll left / right. On the ground: drift |
+| Q / E | Air roll left / right. On the ground: powerslide |
 | Shift / right-click | Boost (works in the air) |
 | Space / left-click | Jump. Press again within 1.25 s to flip (hold a direction) or double-jump |
 | F / C | Toggle ball cam |
 | Tab (hold) | Scoreboard |
 | 1–4 | Quick chat |
-| Esc | Pause menu |
+| Esc | Pause menu: settings, restart, main menu |
 
 A gamepad is supported too.
 
