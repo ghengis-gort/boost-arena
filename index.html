@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boost Arena — 3D Vehicular Soccer</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22%232f8cff%22/%3E%3C/svg%3E">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="description" content="Car soccer with rocket boost. Drive, jump, flip and fly to knock a giant ball into the other team's goal, and play friends online with a room code. Free in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Boost Arena">
+<meta property="og:description" content="Car soccer with rocket boost. Drive, jump, flip and fly to knock a giant ball into the other team's goal, and play friends online with a room code. Free in your browser.">
+<meta property="og:image" content="https://ghengis-gort.github.io/boost-arena/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root { --blue:#2f8cff; --orange:#ff8a1f; --panel:rgba(6,9,16,.72); --line:rgba(255,255,255,.1); }
   * { box-sizing: border-box; }
@@ -131,6 +139,11 @@
   .title { font-size:min(11vw,58px); font-weight:900; letter-spacing:.08em; line-height:1;
     background:linear-gradient(90deg,#4aa0ff,#ffffff 50%,#ff9a3c); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .subtitle { margin-top:8px; font-size:12px; letter-spacing:.34em; opacity:.65; }
+  .arc { align-self:flex-start; display:inline-flex; align-items:center; gap:8px; margin-bottom:-6px; color:inherit; font-size:12px; font-weight:700;
+    letter-spacing:.22em; text-transform:uppercase; text-decoration:none; opacity:.7; }
+  .arc[hidden] { display:none; }
+  .arc svg { width:8px; height:13px; }
+  .arc:hover { opacity:1; }
   #menu { background:linear-gradient(90deg, rgba(3,5,11,.94) 0%, rgba(3,5,11,.86) 30%, rgba(3,5,11,.25) 52%, rgba(3,5,11,0) 70%);
     overflow-y:auto; }
   #menu .panel { width:min(430px, 100%); min-height:100%; padding:30px 30px 24px; display:flex; flex-direction:column; justify-content:center; gap:18px; }
@@ -364,6 +377,8 @@
 
 <div id="menu" class="screen hidden">
   <div class="panel">
+    <a id="arcade" class="arc" href="https://ghengis-gort.github.io/math/" hidden><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Gort Arcade</a>
+    <script>(function () { var a = document.getElementById('arcade'); if (/(^|\.)github\.io$/.test(location.hostname)) { a.href = location.origin + '/math/'; a.hidden = false; } })();</script>
     <div>
       <div class="title">BOOST ARENA</div>
       <div class="subtitle">VEHICULAR SOCCER</div>
