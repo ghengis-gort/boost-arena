@@ -269,6 +269,7 @@
   #hostOpts .srow { margin:7px 0; }
   .drills { display:flex; flex-direction:column; gap:10px; }
   .drill { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1); }
+  .drill.daily { box-shadow: inset 0 0 0 2px rgba(255,122,26,.65); }
   .drill .info { flex:1; min-width:0; }
   .drill .dn { font-weight:900; letter-spacing:.14em; font-size:15px; }
   .drill .dd { font-size:12px; opacity:.62; margin-top:3px; line-height:1.45; }
@@ -464,7 +465,7 @@
     <div id="endRank"></div>
     <div id="endShots"></div>
     <table id="endTable"><thead><tr><th>PLAYER</th><th>GOALS</th><th>ASSISTS</th><th>SAVES</th><th>SHOTS</th><th>DEMOS</th></tr></thead><tbody id="endBody"></tbody></table>
-    <div class="btnrow"><button type="button" class="btn primary" id="btnRematch" style="flex:1">REMATCH</button><button type="button" class="btn" id="btnEndMenu" style="flex:1">MAIN MENU</button></div>
+    <div class="btnrow"><button type="button" class="btn primary" id="btnRematch" style="flex:1">REMATCH</button><button type="button" class="btn hide" id="btnShare" style="flex:1">SHARE</button><button type="button" class="btn" id="btnEndMenu" style="flex:1">MAIN MENU</button></div>
   </div>
 </div>
 
@@ -524,6 +525,7 @@
   </div>
 </div>
 
+<script src="/math/kit/kit.js"></script>
 <script>
   // Shown only if the ES modules fail to load (offline / CDN blocked).
   window.addEventListener('error', function (e) {
@@ -1920,6 +1922,7 @@ function demolish(vic, att) {
   removeCarFromWorld(vic);
   vic.flip = null; vic.supersonic = false; vic.speed = 0;
   if (att) att.stats.demos++;
+  if (att && att === player) ach('demo');
   stats.demos++;
   FX.demo(p.x, p.y, p.z);
   Net.hostDemo(vic, att, p);
@@ -2078,13 +2081,14 @@ function headingIntoGoal(gs, p, v) {
   return Math.abs(x) < GOAL_HW + 0.3 && y < GOAL_H + 0.3;
 }
 function registerTouch(car, before, after) {
-  const entry = { car, t: simTime, shot: false };
+  const entry = { car, t: simTime, shot: false, air: car.contacts === 0 && ballBody.position.y > 2.2 };
   touchLog.push(entry);
   if (touchLog.length > 16) touchLog.shift();
   const own = car.team === 'blue' ? -1 : 1, bp = ballBody.position;
   // save: the ball was heading into this car's own goal from within 10 m, and this touch cleared it
   if (Math.hypot(bp.x, bp.z - own * HZ) <= SAVE_RANGE && headingIntoGoal(own, bp, before) && !headingIntoGoal(own, bp, after)) {
     car.stats.saves++;
+    if (car === player && car.stats.saves >= 3 && !drill.key) ach('save');
     AI.react('save', { car });
   }
   // shot: the touch puts the ball on target at the opponent's goal (or clearly speeds up one already on target)
@@ -2593,7 +2597,9 @@ function afterGoal() {
 function endMatch() {
   gameState = 'ended'; timeScale = 1;
   UI.replay(false); UI.demolished(false);
-  UI.endScreen(true, rankedResult());
+  const res = rankedResult();
+  UI.endScreen(true, res);
+  matchAch(res);
   AudioSys.silence();
   Net.hostEnd();
 }
@@ -2606,6 +2612,11 @@ function goalScored(team) {
   score[team]++;
   stats.goals.push(team);
   const credit = creditGoal(team);
+  if (credit.scorer === player) {
+    ach('goal'); if (player.stats.goals >= 3) ach('hattrick');
+    const e = touchLog.filter((t) => t.car === player).pop(); if (e && e.air) ach('aerial');
+  }
+  if (credit.assist === player) ach('assist');
   const bp = ballBody.position;
   const st = credit.scorer && credit.scorer.style && BOOMS[credit.scorer.style.boom] ? credit.scorer.style.boom : 'classic';
   goalInfo = { team, scorer: credit.scorer, assist: credit.assist, ballX: bp.x, style: st };
@@ -4852,9 +4863,11 @@ const UI = (() => {
       const D = DRILLS[r.key], m = r.medal;
       el.end.classList.remove('hidden'); document.body.classList.add('drillEnd');
       syncButtons();
-      $('endTitle').textContent = D.name.toUpperCase(); $('endTitle').style.color = '';
+      $('endTitle').textContent = (r.daily ? 'DAILY · ' : '') + D.name.toUpperCase(); $('endTitle').style.color = '';
       $('endScore').textContent = `${r.pts} PTS`;
-      $('endMvp').textContent = r.pts > r.prev ? (r.prev ? `NEW BEST · WAS ${r.prev}` : 'NEW BEST') : `YOUR BEST · ${r.best}`;
+      $('endMvp').textContent = r.daily ? (r.pts > r.prev ? (r.prev ? `TODAY'S BEST · WAS ${r.prev}` : `TODAY'S BEST`) : `TODAY'S BEST · ${r.best}`)
+        : r.pts > r.prev ? (r.prev ? `NEW BEST · WAS ${r.prev}` : 'NEW BEST') : `YOUR BEST · ${r.best}`;
+      $('btnShare').classList.toggle('hide', !r.daily); $('btnShare').textContent = 'SHARE';
       $('endRank').innerHTML = m >= 0 ? `<span class="medal" style="background:${MEDALS[m][1]};color:${MEDALS[m][1]}"></span><b>${MEDALS[m][0].toUpperCase()} MEDAL</b>` +
         (m < 2 ? ` · ${MEDALS[m + 1][0].toLowerCase()} at ${D.medals[m + 1]}` : '') : `Bronze medal at ${D.medals[0]} points`;
       $('endShots').innerHTML = r.results.map((s, i) => `<div class="${s.ok ? 'ok' : 'no'}"><b>${s.pts ? '+' + s.pts : '0'}</b>${i + 1} · ${s.label}</div>`).join('');
@@ -4862,6 +4875,7 @@ const UI = (() => {
     endScreen(on, res) {
       el.end.classList.toggle('hidden', !on);
       document.body.classList.remove('drillEnd');
+      $('btnShare').classList.add('hide');
       if (!on) return;
       syncButtons();
       $('endRank').innerHTML = endRankHtml(res); $('endShots').innerHTML = '';
@@ -4957,7 +4971,7 @@ $('btnSettings').addEventListener('click', () => UI.settings(true));
 $('btnPauseSettings').addEventListener('click', () => UI.settings(true));
 $('btnSettingsClose').addEventListener('click', () => UI.settings(false));
 $('btnRematch').addEventListener('click', () => {
-  if (drill.key) startDrill(drill.key);
+  if (drill.key) startDrill(drill.key, drill.daily);
   else if (Net.inMatch) Net.hostStart();
   else { UI.endScreen(false); startMatch(); }
   canvas.focus();
@@ -4982,7 +4996,7 @@ $('playBtn').addEventListener('click', startFromMenu);
 $('btnResume').addEventListener('click', () => { setPaused(false); canvas.focus(); });
 $('btnRestart').addEventListener('click', () => {
   paused = false;
-  if (drill.key) startDrill(drill.key);
+  if (drill.key) startDrill(drill.key, drill.daily);
   else if (Net.isHost) Net.abort();
   else if (!Net.inMatch) startMatch();
   canvas.focus();
@@ -5310,12 +5324,13 @@ function seeded(seed) {                                    // mulberry32: the sa
   let a = seed >>> 0;
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
-function startDrill(key) {
+function startDrill(key, daily = false) {
   if (!DRILLS[key]) return;
+  daily = !!(daily && KIT);
   AudioSys.init();
   hideScreens();
   overrideSettings({ mode: 'classic', teamSize: 0, gravity: 'normal', boomer: false, unlimited: false, recharge: false, matchLength: 0 });
-  Object.assign(drill, { key, round: 0, points: 0, results: [], rng: seeded(DRILLS[key].seed) });
+  Object.assign(drill, { key, daily, round: 0, points: 0, results: [], rng: seeded(daily ? KIT.daily('boost-arena').seed : DRILLS[key].seed) });
   document.body.classList.add('drilling');
   Weather.set(settings.arena);
   loadMode('classic');
@@ -5427,12 +5442,65 @@ function drillSkip() {
   else if (gameState === 'countdown') { drill.t = 0; drillEnd(false, 'SKIPPED'); }
 }
 function finishDrill() {
+  if (drill.daily) {
+    const key = drill.key, pts = drill.points, D = KIT.daily('boost-arena'), had = D.best(), prev = had ? had.score : 0;
+    D.save({ score: pts, text: `${pts} points in the ${DRILLS[key].name.toLowerCase()} drill` });
+    ach('daily');
+    gameState = 'ended'; timeScale = 1;
+    UI.demolished(false);
+    UI.drillEnd({ key, pts, prev, best: Math.max(prev, pts), results: drill.results.slice(), medal: medalOf(key, pts), daily: true });
+    AudioSys.silence();
+    return;
+  }
   const key = drill.key, pts = drill.points, prev = progress.drills[key] || 0;
   progress.drills[key] = Math.max(prev, pts); saveProgress();
   gameState = 'ended'; timeScale = 1;
   UI.demolished(false);
   UI.drillEnd({ key, pts, prev, best: progress.drills[key], results: drill.results.slice(), medal: medalOf(key, pts) });
+  if (Object.keys(DRILLS).every((k) => medalOf(k, progress.drills[k] || 0) >= 2)) ach('medals');
   AudioSys.silence();
+}
+/* ---------- Achievements and the daily drill, shared with the Gort Arcade page (skipped if its kit didn't load) ---------- */
+const KIT = window.Kit && window.Kit.ach ? window.Kit : null;
+const ACHS = [
+  { id: 'goal', name: 'On the board', desc: 'Score a goal in a match.' },
+  { id: 'aerial', name: 'Liftoff', desc: 'Score a goal with a hit in the air.' },
+  { id: 'hattrick', name: 'Hat trick', desc: 'Score three goals in one match.' },
+  { id: 'assist', name: 'Playmaker', desc: 'Set up a teammate\'s goal.' },
+  { id: 'save', name: 'Brick wall', desc: 'Make three saves in one match.' },
+  { id: 'demo', name: 'Wrecking ball', desc: 'Demolish a car.' },
+  { id: 'win', name: 'Ranked win', desc: 'Win a ranked match.' },
+  { id: 'clean', name: 'Clean sheet', desc: 'Win a match without letting in a goal.' },
+  { id: 'gold', name: 'Gold rank', desc: 'Reach the Gold tier.' },
+  { id: 'medals', name: 'Gold medalist', desc: 'Get a gold medal in all three training drills.' },
+  { id: 'modes', name: 'Mode hopper', desc: 'Finish a match in every game mode.' },
+  { id: 'online', name: 'Online', desc: 'Finish a match online.' },
+  { id: 'daily', name: 'Daily drill', desc: 'Finish a daily drill.' }
+];
+if (KIT) KIT.ach.setup('boost-arena', ACHS);
+function ach(id) {
+  if (!KIT) return;
+  KIT.muted = !(settings.volume > 0) || !!KIT.load('gortArcade.muted', false);
+  KIT.ach.earn(id);
+}
+const dailyDrillKey = () => Object.keys(DRILLS)[KIT ? KIT.daily('boost-arena').seed % 3 : 0];
+function matchAch(res) {
+  if (drill.key || !player || !cars.includes(player)) return;
+  const st = player.stats, other = player.team === 'blue' ? 'orange' : 'blue', opp = cars.some((c) => c.team !== player.team);
+  if (st.goals >= 1) ach('goal');
+  if (st.goals >= 3) ach('hattrick');
+  if (st.assists >= 1) ach('assist');
+  if (st.saves >= 3) ach('save');
+  if (st.demos >= 1) ach('demo');
+  if (res && res.won) ach('win');
+  if (opp && score[player.team] > score[other] && score[other] === 0) ach('clean');
+  if (progress.best >= 6) ach('gold');
+  if (Net.inMatch) ach('online');
+  if (opp && KIT) {
+    const done = KIT.load('boostArena.modes', []) || [];
+    if (Array.isArray(done) && !done.includes(modeKey)) { done.push(modeKey); KIT.save('boostArena.modes', done); }
+    if (['classic', 'icepuck', 'seeker', 'curveball', 'rimshot', 'shatter'].every((m) => done.includes(m))) ach('modes');
+  }
 }
 function leaveDrill() {
   if (!drill.key) return;
@@ -5440,7 +5508,10 @@ function leaveDrill() {
   document.body.classList.remove('drilling', 'drillEnd');
 }
 function renderTraining() {
-  $('drillList').innerHTML = Object.entries(DRILLS).map(([k, d]) => {
+  const dk = dailyDrillKey(), today = KIT ? KIT.daily('boost-arena').best() : null;
+  const daily = KIT ? `<div class="drill daily"><div class="info"><div class="dn">DAILY DRILL · ${DRILLS[dk].name.toUpperCase()}</div><div class="dd">Ten new shots today, the same for everyone. Share your score with friends.</div>` +
+    `<div class="db">${today ? `TODAY'S BEST ${today.score}` : 'NOT PLAYED TODAY'}</div></div><button type="button" class="btn primary" data-drill="daily">START</button></div>` : '';
+  $('drillList').innerHTML = daily + Object.entries(DRILLS).map(([k, d]) => {
     const best = progress.drills[k] || 0, m = medalOf(k, best);
     const medal = m >= 0 ? `<span class="medal" style="background:${MEDALS[m][1]};color:${MEDALS[m][1]}"></span>${MEDALS[m][0].toUpperCase()} · ` : '';
     const next = m < 2 ? ` · ${MEDALS[m + 1][0].toLowerCase()} at ${d.medals[m + 1]}` : '';
@@ -5853,7 +5924,9 @@ const Net = (() => {
     if (Array.isArray(d.x)) d.x.forEach((s, i) => { if (cars[i] && Array.isArray(s)) Object.assign(cars[i].stats, { goals: s[0] | 0, assists: s[1] | 0, saves: s[2] | 0, shots: s[3] | 0, demos: s[4] | 0 }); });
     gameState = 'ended'; lastState = 'ended';
     UI.replay(false); UI.demolished(false);
-    UI.endScreen(true, rankedResult());
+    const res = rankedResult();
+    UI.endScreen(true, res);
+    matchAch(res);
     AudioSys.silence();
   }
 
@@ -6003,7 +6076,13 @@ $('lobbyArena').addEventListener('click', (e) => {
 $('lobbyBots').addEventListener('click', () => { settings.netBots = !settings.netBots; saveSettings(); Net.sendLobby(); Net.renderLobby(); });
 $('btnTraining').addEventListener('click', () => { renderTraining(); $('training').classList.remove('hidden'); });
 $('btnTrainBack').addEventListener('click', () => $('training').classList.add('hidden'));
-$('drillList').addEventListener('click', (e) => { const b = e.target.closest('[data-drill]'); if (b && gameState === 'menu') startDrill(b.dataset.drill); });
+$('drillList').addEventListener('click', (e) => { const b = e.target.closest('[data-drill]'); if (b && gameState === 'menu') { if (b.dataset.drill === 'daily') startDrill(dailyDrillKey(), true); else startDrill(b.dataset.drill); } });
+$('btnShare').addEventListener('click', async () => {
+  if (!KIT) return;
+  const b = KIT.daily('boost-arena').best(), r = await KIT.daily('boost-arena').share(`Boost Arena daily drill: ${b ? b.text : ''}.`);
+  $('btnShare').textContent = r === 'copied' ? 'COPIED' : r === 'shared' ? 'SHARED' : 'COULDN\u2019T COPY';
+});
+if (location.hash === '#daily') setTimeout(() => { if (gameState === 'menu') { renderTraining(); $('training').classList.remove('hidden'); } }, 400);
 function renderRanks() {
   const rk = rankOf(progress.pts);
   $('rankNow').innerHTML = `<div class="rank" style="cursor:default">${rankSvg(rk)}<div class="rk"><div class="rn">${rk.name.toUpperCase()}</div>` +
@@ -6159,7 +6238,7 @@ window.__game = {
   },
   renderOnce(dt = 1 / 60) { render(dt, performance.now()); },
   toggleBallCam() { ballCam = !ballCam; },
-  Net, drill, DRILLS, startDrill, drillSkip, Weather, WX, recordResult, rankOf, BOOM_FX, DECALS, BOOMS, UNLOCKS, tick, FX,
+  Net, drill, DRILLS, startDrill, drillSkip, finishDrill, matchAch, dailyDrillKey, goalScored, Weather, WX, recordResult, rankOf, BOOM_FX, DECALS, BOOMS, UNLOCKS, tick, FX,
   get progress() { return progress; }, set progress(v) { progress = v; }, saveProgress, get settingsStash() { return settingsStash; },
   syncMenu, renderRanks, renderTraining, rankedResult, setClock(t) { matchTime = t; },
 };
